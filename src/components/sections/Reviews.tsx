@@ -1,6 +1,4 @@
-import Backdrop from "../Backdrop";
 import ReviewsCarousel from "../ReviewsCarousel";
-import { img } from "@/content/images";
 
 // Only verified reviews go here (name, city, rating and source). Until the guest's name/city and
 // the review's source are confirmed, those two fields stay as clear placeholders.
@@ -25,12 +23,48 @@ const reviews = [
     by: "[Guest name, city]",
     source: "[Source]",
   },
+  // Placeholder reviews below — swap in real guest quotes once they're confirmed.
+  {
+    lead: "[Review headline goes here]",
+    body: [
+      "[Placeholder body copy. Replace with the guest's actual review text once it's confirmed.]",
+    ],
+    rating: 5,
+    by: "[Guest name, city]",
+    source: "[Source]",
+  },
+  {
+    lead: "[Review headline goes here]",
+    body: [
+      "[Placeholder body copy. Replace with the guest's actual review text once it's confirmed.]",
+    ],
+    rating: 5,
+    by: "[Guest name, city]",
+    source: "[Source]",
+  },
+  {
+    lead: "[Review headline goes here]",
+    body: [
+      "[Placeholder body copy. Replace with the guest's actual review text once it's confirmed.]",
+    ],
+    rating: 4,
+    by: "[Guest name, city]",
+    source: "[Source]",
+  },
+  {
+    lead: "[Review headline goes here]",
+    body: [
+      "[Placeholder body copy. Replace with the guest's actual review text once it's confirmed.]",
+    ],
+    rating: 5,
+    by: "[Guest name, city]",
+    source: "[Source]",
+  },
 ];
 
 export default function Reviews() {
   return (
     <section className="reviews dark" aria-labelledby="reviews-title">
-      <Backdrop image={img.reviewsRiversideDusk} shade="full" parallax={0} />
       <div className="wrap reviews__inner">
         <h2 id="reviews-title" className="eyebrow eyebrow--gold">In our guests&apos; words</h2>
         <ReviewsCarousel reviews={reviews} />

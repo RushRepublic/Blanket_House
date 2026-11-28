@@ -31,15 +31,27 @@ export default function Stays() {
           <article
             key={s.slug}
             className="chapter"
-            style={{ "--mood": s.mood, zIndex: i + 1 } as React.CSSProperties}
+            style={{ "--mood": s.mood, "--media-focus": s.focus, zIndex: i + 1 } as React.CSSProperties}
             aria-labelledby={`stay-${s.slug}`}
           >
             <div className="chapter__media">
-              <Image src={s.image} alt={s.imageAlt} fill placeholder="blur" sizes="100vw" />
+              <Image src={s.image} alt={s.imageAlt} fill placeholder="blur" sizes="100vw" style={{ objectPosition: "var(--media-focus, 50% 50%)" }} />
             </div>
             <div className="chapter__shade" aria-hidden="true" />
             <div className="chapter__dim" aria-hidden="true" />
-            <span className="chapter__ghost" aria-hidden="true">{s.location}</span>
+            <svg className="chapter__ghost" aria-hidden="true">
+              <defs>
+                <mask id={`ghost-mask-${s.slug}`}>
+                  <text x="97%" y="10%" className="chapter__ghost-text" fill="#fff">{s.location}</text>
+                </mask>
+              </defs>
+              <text x="97%" y="10%" className="chapter__ghost-text chapter__ghost-text--stroke">{s.location}</text>
+            </svg>
+            <div
+              className="chapter__ghost-glass"
+              aria-hidden="true"
+              style={{ WebkitMaskImage: `url(#ghost-mask-${s.slug})`, maskImage: `url(#ghost-mask-${s.slug})` } as React.CSSProperties}
+            />
 
             <div className="chapter__body wrap">
               <div className="chapter__main">

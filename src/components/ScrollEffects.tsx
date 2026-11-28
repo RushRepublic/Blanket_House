@@ -196,11 +196,13 @@ export default function ScrollEffects() {
         chapters.forEach((chapter, i) => {
           const next = chapters[i + 1];
           if (next && desktop) {
-            // As the next resort slides over, this one eases back and dims under a dark veil.
+            // As the next resort slides over, this one dims under a dark veil. (No more scale-down
+            // here: now that each chapter is its own bordered card, shrinking the photo revealed
+            // the card's background colour peeking around the inside edge, reading as a glitchy
+            // "zoom out" rather than the intended recede-into-the-background effect.)
             // (A veil's opacity animates smoothly; animating a CSS brightness filter caused flicker.)
             gsap
               .timeline({ scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true } })
-              .fromTo(chapter.querySelector(".chapter__media"), { scale: 1 }, { scale: 0.95, ease: "none" }, 0)
               .fromTo(chapter.querySelector(".chapter__dim"), { opacity: 0 }, { opacity: 0.45, ease: "none" }, 0);
           }
           gsap

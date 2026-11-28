@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Backdrop from "../Backdrop";
 import { journal } from "@/content/site";
 
 const categories = Array.from(new Set(journal.map((post) => post.category)));
@@ -13,8 +12,6 @@ export default function Journal() {
 
   return (
     <section id="journal" className="journal dark" aria-labelledby="journal-title">
-      <Backdrop image={journal[0].image} alt="" shade="full" parallax={0.15} />
-
       <div className="wrap journal__inner">
         <header className="journal__head">
           <p className="eyebrow eyebrow--gold">Journal</p>

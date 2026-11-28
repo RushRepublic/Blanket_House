@@ -13,8 +13,10 @@ export default function Hero() {
       <section id="top" className="hero" aria-label="Blanket Hotels & Resorts">
         <HeroVideo playerRef={player} />
         <div className="hero__shade" aria-hidden="true" />
+      </section>
 
-        <div className="hero__booking wrap">
+      <section className="hero-booking" aria-label="Check availability">
+        <div className="hero-booking__inner wrap">
           <BookingBar />
         </div>
       </section>

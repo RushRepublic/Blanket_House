@@ -41,6 +41,7 @@ export type Stay = {
   gallery: { image: StaticImageData; alt: string; caption: string }[];
   mood: string; // background colour for this resort's chapter
   icon: StaticImageData; // carved-badge landscape icon; clicking it jumps to this chapter
+  focus?: string; // object-position for the chapter photo; default is centred
 };
 
 export const stays: Stay[] = [
@@ -62,6 +63,9 @@ export const stays: Stay[] = [
     ],
     mood: "#1d3427",
     icon: img.iconLandscapeForest,
+    // This drone shot has the resort low in frame — on a tall mobile card, centred cropping
+    // pushed it almost entirely below the visible edge, leaving mostly sky.
+    focus: "50% 75%",
   },
   {
     slug: "blanket-riverside-munnar",

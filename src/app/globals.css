@@ -9,10 +9,10 @@
   --forest: #1f3729;
   --moss: #1f3729;
   --evergreen: #1f3729;
-  --ivory: #eae2da;
-  --mist: rgba(234, 226, 218, 0.78);
-  --faint: rgba(234, 226, 218, 0.56);
-  --hair: rgba(234, 226, 218, 0.2);
+  --ivory: #f7f5ee;
+  --mist: rgba(247, 245, 238, 0.78);
+  --faint: rgba(247, 245, 238, 0.56);
+  --hair: rgba(247, 245, 238, 0.2);
   --gold: #ae8958;
 
   --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
@@ -127,7 +127,7 @@ em { font-style: italic; }
 .btn:hover { transform: translateY(-2px); }
 .btn--gold { background: var(--gold); color: var(--ink); }
 .btn--gold:hover { background: #d8b273; }
-.btn--line-light { border-color: rgba(234, 226, 218, 0.55); color: var(--ivory); backdrop-filter: blur(6px); }
+.btn--line-light { border-color: rgba(247, 245, 238, 0.55); color: var(--ivory); backdrop-filter: blur(6px); }
 .btn--line-light:hover { background: var(--ivory); color: var(--ink); }
 .btn--sm { min-height: 44px; padding: 0 22px; }
 
@@ -164,7 +164,7 @@ em { font-style: italic; }
   background: rgba(12, 22, 16, 0.62);
   backdrop-filter: blur(16px) saturate(1.3);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  box-shadow: 0 1px 0 rgba(234, 226, 218, 0.08);
+  box-shadow: 0 1px 0 rgba(247, 245, 238, 0.08);
 }
 .site-header.is-solid::before { opacity: 0; }
 .site-header.is-hidden { transform: translateY(-100%); }
@@ -307,7 +307,21 @@ em { font-style: italic; }
 }
 .hero__lede { max-width: 34rem; font-size: var(--fs-body); color: var(--mist); }
 .hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; }
-.hero__booking { padding-bottom: clamp(20px, 4vh, 40px); animation: fadeUp 1.4s var(--ease) 1.3s both; }
+.hero-booking {
+  position: relative; z-index: 1;
+  background: var(--ink);
+  padding: clamp(20px, 4vh, 40px) 0;
+  animation: fadeUp 1.4s var(--ease) 1.3s both;
+}
+/* Flat ink through the middle of the bar, but the top/bottom edges bleed slightly over the
+   hero video and the Intro photo (negative offset, z-index above both) and fade from transparent
+   into solid ink there, so the join with each photo dissolves instead of cutting sharply. */
+.hero-booking::before, .hero-booking::after {
+  content: ""; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none;
+  height: clamp(40px, 8vh, 90px);
+}
+.hero-booking::before { top: -1px; transform: translateY(-100%); background: linear-gradient(to top, var(--ink), transparent); }
+.hero-booking::after { bottom: -1px; transform: translateY(100%); background: linear-gradient(to bottom, var(--ink), transparent); }
 .hero__mute {
   position: fixed; z-index: 50; right: clamp(16px, 3vw, 28px); bottom: clamp(16px, 3vw, 28px);
   width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0;
@@ -328,7 +342,7 @@ em { font-style: italic; }
   font-size: 0.6875rem; letter-spacing: 0.3em; text-transform: uppercase;
   writing-mode: vertical-rl;
 }
-.hero__scroll i { width: 1px; height: 70px; background: rgba(234, 226, 218, 0.3); position: relative; overflow: hidden; }
+.hero__scroll i { width: 1px; height: 70px; background: rgba(247, 245, 238, 0.3); position: relative; overflow: hidden; }
 .hero__scroll i::after { content: ""; position: absolute; inset: 0; background: var(--ivory); animation: scrollCue 2.4s var(--ease) infinite; }
 
 /* Booking bar (glass over the hero) */
@@ -343,7 +357,7 @@ em { font-style: italic; }
   border-radius: 20px;
   padding: 10px 10px 10px 0;
 }
-.booking__field { display: grid; gap: 4px; padding: 10px 24px; border-right: 1px solid rgba(234, 226, 218, 0.16); min-width: 0; }
+.booking__field { display: grid; gap: 4px; padding: 10px 24px; border-right: 1px solid rgba(247, 245, 238, 0.16); min-width: 0; }
 .booking__field span { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
 .booking__field select,
 .booking__field input {
@@ -373,7 +387,16 @@ em { font-style: italic; }
   font-size: clamp(40px, 4.6vw, 60px); line-height: 1.1; letter-spacing: -0.015em;
   max-width: 15ch; text-wrap: balance;
 }
-.intro__copy { display: grid; gap: 14px; justify-items: start; max-width: 30rem; margin: clamp(20px, 3.5vh, 36px) 0 0 auto; }
+/* .intro__copy sits pinned to the right (margin-left: auto), where the page-wide backdrop shade
+   above is only faint — and how faint depends on viewport width, since that gradient's stops are
+   percentages of the whole photo. Rather than re-tune that per breakpoint, this panel carries its
+   own fixed, viewport-independent background, so the paragraph text is always legible regardless
+   of where it lands relative to the photo. */
+.intro__copy {
+  display: grid; gap: 14px; justify-items: start; max-width: 30rem; margin: clamp(20px, 3.5vh, 36px) 0 0 auto;
+  padding: 22px 26px; border-radius: 16px;
+  background: rgba(5, 10, 7, 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
 .intro__lede { font-size: var(--fs-body); line-height: 1.55; color: var(--mist); }
 .intro__float { position: absolute; z-index: 1; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35); }
 .intro__float img { object-fit: cover; }
@@ -408,18 +431,20 @@ em { font-style: italic; }
   position: relative; overflow: hidden; isolation: isolate;
   padding-top: calc(var(--header-h) + clamp(24px, 5vh, 64px));
   padding-bottom: clamp(40px, 6vh, 72px);
+  background: var(--ink);
 }
-/* Layered finish over the photo:
-   1. a darker halo behind the heading, 2. top-to-bottom shading that fades into the next section,
-   3. a soft edge vignette, 4. a faint warm light from the top right. */
-.exp .backdrop__shade {
-  background:
-    radial-gradient(ellipse 52% 34% at 50% 27%, rgba(6, 12, 9, 0.6), transparent 72%),
-    linear-gradient(180deg, rgba(5, 10, 7, 0.95) 0%, rgba(6, 12, 9, 0.55) 16%, rgba(6, 12, 9, 0.3) 34%, rgba(6, 12, 9, 0.18) 50%, rgba(10, 20, 15, 0.7) 80%, rgba(15, 26, 20, 0.85) 100%),
-    radial-gradient(130% 90% at 50% 45%, transparent 55%, rgba(4, 9, 6, 0.6) 100%),
-    radial-gradient(45% 40% at 82% 8%, rgba(174, 137, 88, 0.16), transparent 70%);
+/* The colour-wash veil below tints the solid --ink ground, which otherwise cuts off as a hard
+   line right where this section meets the next one (both ends — the previous section above is
+   plain, untinted --ink too). Fade the veil back to plain --ink before each edge instead. */
+.exp::after {
+  content: ""; position: absolute; z-index: 0; inset: auto 0 0 0; height: 20vh; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0%, var(--ink) 85%);
 }
-/* Cinematic colour grade: deep forest green, warming slightly towards gold */
+.exp::before {
+  content: ""; position: absolute; z-index: 0; inset: 0 0 auto 0; height: 20vh; pointer-events: none;
+  background: linear-gradient(to top, transparent 0%, var(--ink) 85%);
+}
+/* Cinematic colour grade over the solid ground: deep forest green, warming slightly towards gold */
 .exp__veil {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(155deg, rgba(31, 55, 41, 0.7) 0%, rgba(15, 27, 20, 0.45) 45%, rgba(174, 137, 88, 0.28) 100%);
@@ -452,7 +477,7 @@ em { font-style: italic; }
 }
 .exp-card__link { position: absolute; inset: 0; display: block; }
 /* the thin light edge sits above the photo */
-.exp-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(234, 226, 218, 0.14); pointer-events: none; z-index: 1; }
+.exp-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(247, 245, 238, 0.14); pointer-events: none; z-index: 1; }
 
 /* Photo is always as wide as an open card and centred, so widening only reveals more of it */
 .exp-card__img {
@@ -462,7 +487,10 @@ em { font-style: italic; }
   transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .exp-card__img img { object-fit: cover; object-position: var(--focus, 50% 50%); will-change: transform; }
-.exp-card__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8, 15, 11, 0.88) 0%, rgba(8, 15, 11, 0.25) 45%, transparent 70%); }
+/* Darkened area reaches further up the card than before: once a card opens on hover, the extra
+   description + tags text grows upward from the bottom and was reaching past where the old
+   gradient had already faded to transparent, so it read directly against the bare photo. */
+.exp-card__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8, 15, 11, 0.92) 0%, rgba(8, 15, 11, 0.6) 38%, rgba(8, 15, 11, 0.2) 65%, transparent 88%); }
 
 .exp-card__copy { position: absolute; left: 22px; bottom: 24px; }
 .exp-card__num { display: block; font-family: var(--font-display); font-style: italic; color: var(--gold); font-size: 1.1rem; margin-bottom: 4px; }
@@ -481,10 +509,14 @@ em { font-style: italic; }
 .exp-card__text { font-size: var(--fs-body); color: var(--mist); max-width: 34ch; }
 .exp-card__tags { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
 
-/* Rush layout variant: Experiences cards get a fine deckle (torn-paper) edge instead of a rounded rect */
+/* Rush layout variant: Experiences cards get a fine deckle (torn-paper) edge instead of a rounded rect.
+   The mask's noise-roughened edge naturally leaves small gaps where it dips inward from the card's
+   box — with no background set those gaps exposed the page's default (light) colour instead of
+   blending into the dark section, reading as a grey smudge rather than a deckle edge. */
 .exp-card {
   border-radius: 0;
   height: 100%;
+  background: var(--ink);
   -webkit-mask-image: url("/torn-edge.svg");
   mask-image: url("/torn-edge.svg");
   -webkit-mask-size: 100% 100%;
@@ -557,34 +589,66 @@ em { font-style: italic; }
 .stays__sub { max-width: none; white-space: nowrap; margin-top: 24px; color: var(--mist); font-size: var(--fs-body); }
 
 .chapter {
-  position: sticky; top: 0;
-  height: 100svh; min-height: 680px; overflow: hidden;
+  position: sticky; top: 10vh;
+  height: 80svh; min-height: 560px; overflow: hidden;
   background: var(--mood, var(--forest));
   isolation: isolate;
+  /* Boxed inside the page container rather than bleeding edge-to-edge: everything below
+     (media, shade, ghost label, body) is positioned with inset/right relative to this box,
+     so narrowing it here keeps the whole chapter contained in one place. */
+  max-width: var(--max); margin-inline: auto;
+  border-radius: clamp(16px, 2vw, 32px);
+  border: 1px solid rgba(247, 245, 238, 0.12);
+  /* Shared by .chapter__ghost and .chapter__ghost-glass, which are siblings, not ancestor/
+     descendant — defined here (not on either of them) so both inherit the same value and move
+     together. Defining it on just one left the other un-shifted on mobile, rendering as a second,
+     misaligned "ghost of a ghost" a few vh below the real outline. */
+  --ghost-font: min(11vw, 20vh, 13rem); --ghost-shift: 0;
 }
 .chapter__media { position: absolute; inset: 0; z-index: -2; transform-origin: center 30%; }
 .chapter-dwell { height: 70svh; }
+/* Breathing room after the last sticky card unsticks and before the Seasons section begins —
+   without it the two sat flush against each other with no visible gap. */
+.chapters { padding-bottom: clamp(48px, 7vw, 100px); }
 .chapter__dim { position: absolute; inset: 0; z-index: -1; background: #050a07; opacity: 0; pointer-events: none; }
 .chapter__media img { object-fit: cover; }
+/* Now that the chapter is a boxed card with its own border rather than a full-bleed strip, the
+   ink fade at the top/bottom that used to blend it into the page is gone — only the left-to-right
+   gradient stays, for the text's own legibility against the photo. Strengthened and widened past
+   the text column (chapter__main caps at 42rem) since busy, light-coloured photos were otherwise
+   letting the copy blend into the background. */
 .chapter__shade {
   position: absolute; inset: 0; z-index: -1;
-  background:
-    linear-gradient(to top, var(--ink) 0%, color-mix(in srgb, var(--mood) 70%, transparent) 5%, transparent 30%, transparent 100%),
-    linear-gradient(to right, rgba(8, 15, 11, 0.22), transparent 45%);
+  background: linear-gradient(to right, rgba(5, 10, 7, 0.88) 0%, rgba(5, 10, 7, 0.6) 32%, transparent 62%);
 }
-/* Only the first chapter blends into the "Choose your landscape" header above it — the other
-   chapters stay as they are (no top fade), as asked. */
-.chapters > .chapter:first-of-type .chapter__shade {
-  background:
-    linear-gradient(to top, var(--ink) 0%, color-mix(in srgb, var(--mood) 70%, transparent) 5%, transparent 30%, transparent 72%, var(--ink) 100%),
-    linear-gradient(to right, rgba(8, 15, 11, 0.22), transparent 45%);
-}
+/* The outlined word and its frosted-glass mask are both plain SVG <text>, drawn at the same x/y
+   (set as plain SVG attributes, not CSS — CSS x/y on SVG text is unreliable across browsers; when
+   unsupported it silently fell back to x=0/y=0) so the two copies land in the same place by
+   construction — no JS measurement needed, and none of background-clip:text's unreliability with
+   backdrop-filter (that rendered as a blurred rectangle instead of clipping to the glyphs).
+   dominant-baseline: hanging anchors the TOP of the glyphs at y instead of the usual baseline —
+   with the baseline anchor, this font's size (up to 13rem) put most of the glyph body above y,
+   clipped away entirely by .chapter's overflow:hidden. Hanging keeps the glyphs below y regardless
+   of font-size, so there's nothing above the card's top edge left to clip. */
 .chapter__ghost {
-  position: absolute; top: calc(var(--header-h) + 4vh); right: var(--gutter); z-index: -1;
-  font-family: var(--font-display); font-weight: 500; font-size: min(11vw, 20vh, 13rem); line-height: 0.8;
+  /* An <svg> is a replaced element: position:absolute + inset:0 alone doesn't stretch it to fill
+     the containing block the way it would a <div> — without explicit width/height it keeps its
+     intrinsic default size (300x150), which silently made every x/y% on the text resolve against
+     that tiny box instead of the actual card. */
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none;
+  transform: translateY(var(--ghost-shift));
+}
+.chapter__ghost-text {
+  font-family: var(--font-display); font-weight: 500; font-size: var(--ghost-font);
   letter-spacing: 0.02em; text-transform: uppercase;
-  color: transparent; -webkit-text-stroke: 1px rgba(234, 226, 218, 0.6);
-  pointer-events: none; white-space: nowrap;
+  text-anchor: end; dominant-baseline: hanging;
+}
+.chapter__ghost-text--stroke { fill: none; stroke: rgba(247, 245, 238, 0.6); stroke-width: 1px; }
+.chapter__ghost-glass {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  transform: translateY(var(--ghost-shift));
+  background: rgba(247, 245, 238, 0.12);
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
 .chapter__body {
   position: absolute; inset: auto 0 0 0;
@@ -646,25 +710,21 @@ em { font-style: italic; }
 .dest { background: var(--ink); }
 .dest__head .h2 { font-size: 38px; }
 .seasons__top { display: grid; gap: clamp(14px, 2vw, 24px); }
-.seasons { position: relative; isolation: isolate; min-height: 100svh; display: flex; }
-.seasons__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--forest); }
-.seasons__media img { object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.2s var(--ease), transform 2.4s var(--ease); }
+/* Split layout: the photo and the copy sit side by side as their own panels, instead of the
+   old full-bleed photo with text overlaid on top — the overlay text kept losing contrast
+   against busier parts of the photo (the hillside, the building). A solid --ink panel for the
+   text guarantees legibility regardless of what's happening in the photo. */
+.seasons { position: relative; isolation: isolate; min-height: 100svh; display: flex; background: var(--ink); }
+.seasons__media {
+  position: relative; flex: 1 1 50%; overflow: hidden; background: var(--forest);
+  margin: clamp(16px, 2.4vw, 32px); border-radius: clamp(16px, 2vw, 28px);
+}
+.seasons__media img { position: absolute; inset: 0; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.2s var(--ease), transform 2.4s var(--ease); }
 .seasons__media img.is-active { opacity: 1; transform: scale(1); }
-/* Readability band for the heading/month-selector row, anchored to the full-width photo layer
-   (not the max-width text container) so it genuinely bleeds edge-to-edge instead of stopping
-   short as a visible box. */
-.seasons__media::before {
-  content: ""; position: absolute; inset: 0 0 auto 0; z-index: 1; height: 34vh; pointer-events: none;
-  background: linear-gradient(to bottom, #30423e 0%, rgba(48, 66, 62, 0.55) 40%, transparent 100%);
-}
-.seasons__media::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to top, var(--ink) 0%, rgba(8, 15, 11, 0.55) 10%, rgba(8, 15, 11, 0.25) 55%, transparent 85%, transparent 100%);
-}
 .seasons__body {
-  width: 100%; max-width: var(--max); margin-inline: auto;
-  padding: calc(var(--header-h) + clamp(12px, 2vw, 24px)) var(--gutter) clamp(48px, 7vw, 88px);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 64px;
+  flex: 1 1 50%; min-width: 0; background: var(--ink);
+  padding: calc(var(--header-h) + clamp(20px, 3vw, 40px)) clamp(32px, 4.5vw, 72px) clamp(48px, 6vw, 80px);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 56px;
 }
 .months { display: flex; gap: 4px clamp(14px, 2.4vw, 34px); overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
 .months::-webkit-scrollbar { display: none; }
@@ -677,22 +737,26 @@ em { font-style: italic; }
 .months__tab:hover { color: var(--ivory); }
 .months__tab[aria-selected="true"] { color: var(--ivory); font-weight: 700; }
 .months__tab[aria-selected="true"]::after { transform: scaleX(1); }
-.seasons__panel { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px 80px; align-items: end; animation: fadeUp 0.9s var(--ease) both; }
+.seasons__panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; animation: fadeUp 0.9s var(--ease) both; }
 .seasons__title { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-h3); line-height: 1.04; margin-bottom: 16px; }
-.seasons__lead p:last-child { max-width: 36rem; font-size: var(--fs-body); color: var(--mist); }
+/* A touch smaller/quieter than the shared --fs-body: on the solid --ink panel (no photo behind
+   it to soften it) the same size read heavier than the same copy does elsewhere on the site. */
+.seasons__lead p:last-child { max-width: 36rem; font-size: 0.95rem; color: var(--faint); }
 .seasons__places { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
 .seasons__places > div { display: grid; gap: 10px; align-content: start; justify-items: start; padding-top: 18px; border-top: 1px solid var(--hair); }
 .seasons__places .eyebrow { margin: 0; }
-.seasons__places p:not(.eyebrow) { color: var(--mist); font-size: var(--fs-body); }
+.seasons__places p:not(.eyebrow) { color: var(--faint); font-size: 0.95rem; }
 
 /* ==========================================================================
    Journeys
    ========================================================================== */
 .journey { min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: clamp(48px, 6vh, 72px); }
 .journey .h2 { font-size: 38px; max-width: none; white-space: nowrap; }
+/* The bottom was left plain (no ink fade), so it cut hard into Offers' own top edge, which was
+   just as plain — the two photos met with a flat, visible seam. Both now fade to ink at the join. */
 .journey .backdrop__shade {
   background:
-    linear-gradient(180deg, var(--ink) 0%, transparent 12%, transparent 100%),
+    linear-gradient(180deg, var(--ink) 0%, transparent 12%, transparent 85%, var(--ink) 100%),
     linear-gradient(100deg, rgba(10, 18, 14, 0.88) 0%, rgba(10, 18, 14, 0.6) 45%, rgba(10, 18, 14, 0.25) 100%);
 }
 .journey__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 90px); align-items: center; }
@@ -714,7 +778,7 @@ em { font-style: italic; }
 /* The soft wide shoulder gives the route actual road width; the thin gold line on top of it
    (which carries the real scroll-reveal animation) reads as the painted centre line. */
 .journey-road__surface {
-  fill: none; stroke: rgba(234, 226, 218, 0.22); stroke-width: 9; stroke-linecap: round;
+  fill: none; stroke: rgba(247, 245, 238, 0.22); stroke-width: 9; stroke-linecap: round;
   filter: blur(0.4px);
 }
 .journey-road__path {
@@ -730,7 +794,7 @@ em { font-style: italic; }
   font-size: 10px; font-weight: 700; letter-spacing: 0.04em; fill: var(--ivory);
   paint-order: stroke; stroke: rgba(8, 15, 11, 0.75); stroke-width: 3px;
 }
-.journey-road__mark circle { fill: rgba(234, 226, 218, 0.45); }
+.journey-road__mark circle { fill: rgba(247, 245, 238, 0.45); }
 .journey-road__mark text {
   font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; fill: var(--faint);
 }
@@ -745,6 +809,13 @@ em { font-style: italic; }
    Offers
    ========================================================================== */
 .offers { min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: clamp(120px, 14vw, 200px); }
+/* Fades to ink at both edges: into Journey's own now-matching bottom fade above, and into the
+   flat-ink Journal section below (which has no photo of its own to blend with). */
+.offers .backdrop__shade {
+  background:
+    linear-gradient(180deg, var(--ink) 0%, transparent 15%, transparent 85%, var(--ink) 100%),
+    linear-gradient(100deg, rgba(10, 18, 14, 0.88) 0%, rgba(10, 18, 14, 0.6) 45%, rgba(10, 18, 14, 0.25) 100%);
+}
 .offers .h2 { font-size: 38px; max-width: none; white-space: nowrap; }
 .offers__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px clamp(48px, 8vw, 140px); align-items: end; }
 .offers__head { display: grid; justify-items: start; }
@@ -760,13 +831,8 @@ em { font-style: italic; }
 .offers__list h3 { font-family: var(--font-display); font-weight: 500; font-size: 38px; line-height: 1.04; white-space: nowrap; }
 
 /* ==========================================================================
-   Journal — background follows the story in view
+   Journal
    ========================================================================== */
-.journal .backdrop__shade {
-  background:
-    linear-gradient(to bottom, rgba(7, 14, 10, 0.72) 0%, rgba(8, 16, 12, 0.6) 32%, rgba(6, 13, 9, 0.85) 68%, rgba(5, 11, 8, 0.93) 100%),
-    rgba(6, 13, 9, 0.35);
-}
 .journal { background: var(--ink); min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: calc(var(--header-h) + clamp(24px, 4vh, 48px)) clamp(32px, 5vh, 56px); }
 .journal__inner { display: grid; gap: clamp(20px, 3vh, 32px); }
 .journal__head { display: grid; justify-items: start; gap: 4px; max-width: 42rem; }
@@ -829,9 +895,12 @@ em { font-style: italic; }
    Responsible Blanket
    ========================================================================== */
 .resp { min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: clamp(120px, 14vw, 200px); }
+/* The top stop was rgba(6,12,9,0.92) — close to --ink but not an exact match, and at 92% opacity
+   it still let a sliver of photo show through, so right at the join with Journal's flat --ink
+   there was a faint but visible tonal seam. Starting from solid --ink instead removes it. */
 .resp .backdrop__shade {
   background:
-    linear-gradient(180deg, rgba(6, 12, 9, 0.92) 0%, rgba(7, 14, 10, 0.55) 18%, transparent 40%, transparent 78%, rgba(15, 26, 20, 0.97) 100%),
+    linear-gradient(180deg, var(--ink) 0%, rgba(7, 14, 10, 0.55) 18%, transparent 40%, transparent 78%, rgba(15, 26, 20, 0.97) 100%),
     linear-gradient(100deg, rgba(10, 18, 14, 0.88) 0%, rgba(10, 18, 14, 0.6) 45%, rgba(10, 18, 14, 0.25) 100%);
 }
 .resp__inner { display: grid; justify-items: start; }
@@ -845,26 +914,24 @@ em { font-style: italic; }
 /* ==========================================================================
    Reviews
    ========================================================================== */
-.reviews { height: 90svh; display: flex; align-items: center; overflow: hidden; padding-block: clamp(120px, 14vw, 200px); }
-.reviews .backdrop__shade {
-  background:
-    linear-gradient(180deg, rgba(15, 26, 20, 0.97) 0%, transparent 18%, transparent 82%, rgba(15, 26, 20, 0.97) 100%),
-    linear-gradient(to bottom, rgba(10, 18, 14, 0.62), rgba(10, 18, 14, 0.5) 50%, rgba(10, 18, 14, 0.78));
-}
+.reviews { background: var(--ink); padding-block: clamp(100px, 12vw, 160px); }
 .reviews__inner { display: grid; justify-items: center; text-align: center; }
-.review { display: grid; justify-items: center; gap: 14px; max-width: 38rem; }
+.review { display: grid; justify-items: center; gap: 14px; }
 .review__mark {
   font-family: Georgia, "Times New Roman", serif; font-style: italic;
-  font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 0.6; color: var(--gold); opacity: 0.55;
+  font-size: clamp(2rem, 3vw, 2.6rem); line-height: 0.6; color: var(--gold); opacity: 0.55;
 }
 .review__stars { display: flex; gap: 6px; margin-top: -6px; }
-.review__stars svg { width: 14px; height: 14px; fill: rgba(234, 226, 218, 0.25); }
+.review__stars svg { width: 14px; height: 14px; fill: rgba(247, 245, 238, 0.25); }
 .review__stars svg.is-full { fill: var(--gold); }
+/* Sized for the card's own width (clamp(260px, 30vw, 360px)), not for the full-bleed single-quote
+   layout this carousel used to be: the old 18ch cap and much bigger font were fine against a wide
+   centred card, but against this narrow one they forced the heading to wrap one word per line. */
 .review__quote {
   font-family: var(--font-display); font-style: italic; font-weight: 400;
-  font-size: clamp(1.5rem, 3.2vw, 2.6rem); line-height: 1.12; max-width: 18ch; text-wrap: balance;
+  font-size: clamp(1.1rem, 1.6vw, 1.4rem); line-height: 1.25; max-width: 100%; text-wrap: balance;
 }
-.review__body { display: grid; gap: 10px; max-width: 32rem; margin-top: 4px; color: var(--mist); font-size: 0.875rem; line-height: 1.55; }
+.review__body { display: grid; gap: 10px; max-width: 100%; margin-top: 4px; color: var(--mist); font-size: 0.875rem; line-height: 1.55; }
 .review figcaption {
   display: grid; gap: 4px; margin-top: 12px; padding-top: 14px;
   border-top: 1px solid var(--hair);
@@ -873,33 +940,30 @@ em { font-style: italic; }
 .review__by { color: var(--ivory); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.75rem; }
 .review__source { color: var(--faint); }
 
-.review-carousel { display: grid; justify-items: center; }
+.review-carousel { width: 100%; display: grid; justify-items: center; gap: 28px; margin-top: 12px; }
+/* Exactly three cards per row — never more, however many reviews there are — with any extra
+   ones scrolled to via the arrows rather than everyone shrinking to cram into view. */
+.review-carousel__track {
+  width: 100%; display: flex; gap: clamp(18px, 2.2vw, 28px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 4px 4px 8px;
+}
+.review-carousel__track::-webkit-scrollbar { display: none; }
 .review-carousel__card {
+  flex: 0 0 calc((100% - 2 * clamp(18px, 2.2vw, 28px)) / 3); scroll-snap-align: start;
   background: rgba(14, 24, 18, 0.45); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
   border: 1px solid var(--hair); border-radius: 24px;
-  padding: clamp(24px, 4vw, 44px) clamp(20px, 5vw, 56px);
-  max-width: 44rem; max-height: 100%; overflow-y: auto;
-  display: grid; align-content: center; justify-items: center;
+  padding: clamp(24px, 3vw, 36px) clamp(20px, 3vw, 32px);
+  text-align: center;
+  animation: reviewFade 0.6s var(--ease) both;
 }
-/* Opacity only (no translateY like fadeUp) so switching reviews never shifts the card; the
-   card's own min-height above keeps it from resizing between reviews of very different
-   lengths, which was the actual cause of the "jump". */
-.review-carousel .review { animation: reviewFade 0.5s var(--ease) both; }
 @keyframes reviewFade { from { opacity: 0; } to { opacity: 1; } }
-.review-carousel__nav { display: flex; align-items: center; gap: 22px; margin-top: 32px; }
+.review-carousel__nav { display: flex; align-items: center; gap: 22px; }
 .review-carousel__arrow {
   background: none; border: 1px solid var(--hair); border-radius: 50%;
   width: 36px; height: 36px; display: grid; place-items: center;
   color: var(--ivory); font-size: 1rem; cursor: pointer; transition: border-color 0.3s, color 0.3s;
 }
 .review-carousel__arrow:hover { border-color: var(--gold); color: var(--gold); }
-.review-carousel__dots { display: flex; gap: 10px; }
-.review-carousel__dot {
-  width: 8px; height: 8px; border-radius: 50%; padding: 0; border: 0;
-  background: rgba(234, 226, 218, 0.3); cursor: pointer; transition: background 0.3s, transform 0.3s;
-}
-.review-carousel__dot:hover { background: rgba(234, 226, 218, 0.6); }
-.review-carousel__dot.is-active { background: var(--gold); transform: scale(1.3); }
 
 /* ==========================================================================
    Map
@@ -919,7 +983,7 @@ em { font-style: italic; }
 .map__list span { color: var(--mist); align-self: center; font-size: 0.9rem; letter-spacing: 0.06em; }
 .map__note { font-size: 0.95rem; }
 .map__figure svg { display: block; width: 100%; height: auto; overflow: visible; }
-.map__contours path { fill: none; stroke: rgba(234, 226, 218, 0.32); stroke-width: 0.9; stroke-dasharray: 1; }
+.map__contours path { fill: none; stroke: rgba(247, 245, 238, 0.32); stroke-width: 0.9; stroke-dasharray: 1; }
 .map__reserve ellipse { fill: rgba(174, 137, 88, 0.1); stroke: var(--gold); stroke-width: 1; stroke-dasharray: 3 4; }
 .map__reserve text { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; fill: var(--gold); }
 .map__route { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; }
@@ -951,7 +1015,7 @@ em { font-style: italic; }
 
 .newsletter { display: grid; gap: 16px; }
 .newsletter label { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.2; }
-.newsletter__row { display: flex; align-items: center; border-bottom: 1px solid rgba(234, 226, 218, 0.5); }
+.newsletter__row { display: flex; align-items: center; border-bottom: 1px solid rgba(247, 245, 238, 0.5); }
 .newsletter input { flex: 1; min-width: 0; min-height: 56px; background: transparent; border: 0; color: var(--ivory); font-size: 1.05rem; }
 .newsletter input::placeholder { color: var(--faint); }
 .newsletter input:focus { outline: none; }
@@ -973,11 +1037,11 @@ em { font-style: italic; }
 .footer__giant {
   font-family: var(--font-display); font-weight: 600;
   font-size: 20vw; line-height: 0.78; letter-spacing: 0.04em; margin-right: -0.04em; text-align: center; white-space: nowrap;
-  color: rgba(234, 226, 218, 0.05); margin-top: clamp(48px, 8vw, 120px); user-select: none;
+  color: rgba(247, 245, 238, 0.05); margin-top: clamp(48px, 8vw, 120px); user-select: none;
 }
 .footer__legal {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px;
-  padding-block: 24px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(234, 226, 218, 0.12);
+  padding-block: 24px max(24px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(247, 245, 238, 0.12);
   font-size: 0.8125rem;
 }
 .footer__legal-links { display: flex; flex-wrap: wrap; gap: 20px; }
@@ -1071,29 +1135,43 @@ em { font-style: italic; }
   .exp-card__title, .exp-card__more { width: auto; }
   .exp-card__more { grid-template-rows: 1fr; opacity: 1; transform: none; }
 
-  .chapter { min-height: 0; }
+  /* On a phone-width viewport the 1440px max-width never kicks in, so margin-inline:auto has
+     nothing to centre — the card sat flush against the screen edges. A real inline margin keeps
+     the same page gutter visible outside the card as elsewhere on mobile. */
+  .chapter { min-height: 0; margin-inline: var(--gutter); }
   /* The desktop shade was deliberately lightened so the photo reads clearly, but on the narrow
      mobile card the text sits directly over the image with very little width to breathe, so it
-     needs its own minimal readability gradient right behind it. */
+     needs its own minimal readability gradient right behind it. Extra inline padding keeps the
+     copy off the card's rounded edge instead of inheriting the page's slim 16px mobile gutter. */
   .chapter__body {
-    padding-bottom: 40px; padding-top: 48px;
+    padding-bottom: 40px; padding-top: 48px; padding-inline: 28px;
     background: linear-gradient(to top, rgba(5, 10, 7, 0.85) 0%, rgba(5, 10, 7, 0.55) 60%, transparent 100%);
   }
   .chapter-dwell { height: 35svh; }
   .chapter__facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .chapter__ghost { font-size: 12vw; }
+  /* Smaller and higher than on desktop: at this card height the full-size ghost word's descender
+     was overlapping the eyebrow/heading pinned below it, leaving no gap between the two. */
+  .chapter { --ghost-font: 9vw; --ghost-shift: -3vh; }
 
   .moments__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .moments__col:nth-child(n + 3) { display: none; }
   .moments__col:nth-child(2) { margin-top: 14vh; }
 
   .seasons__panel, .seasons__places { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  /* Same minimal readability fix as the Stays chapter cards: on mobile the text sits directly
-     over the backdrop photo with no side shading to lean on. */
+  /* Below 900px there's no room for a side-by-side split, so stack the photo above the copy
+     instead; the copy keeps its solid --ink background rather than overlaying the photo. The
+     header-height offset on the body's top padding was only needed when it sat behind the fixed
+     header, overlapping the photo — stacked in normal flow below the photo it just left a big gap. */
+  .seasons { flex-direction: column; min-height: 0; }
+  .seasons__media { flex: none; height: 42vh; min-height: 260px; }
   .seasons__body {
-    gap: 48px; padding-top: calc(var(--header-h) + 24px);
-    background: linear-gradient(to top, rgba(5, 10, 7, 0.85) 0%, rgba(5, 10, 7, 0.4) 55%, transparent 100%);
+    gap: 48px; padding: 32px var(--gutter) clamp(40px, 8vw, 64px);
   }
+
+  /* Below 900px there's no room for 2-3 cards side by side, so it becomes a single-card-peek
+     scrolling strip, the same pattern used for the Journal and Experiences cards. */
+  .review-carousel__track { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .review-carousel__card { flex: 0 0 82vw; max-width: none; }
 
   .journey__grid, .offers__grid, .map__grid, .plan__grid { grid-template-columns: minmax(0, 1fr); }
   .journey { padding-block: 104px 80px; }
@@ -1110,12 +1188,12 @@ em { font-style: italic; }
     padding: 10px 16px max(10px, env(safe-area-inset-bottom));
     background: rgba(12, 22, 16, 0.78);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 -1px 0 rgba(234, 226, 218, 0.08);
+    box-shadow: 0 -1px 0 rgba(247, 245, 238, 0.08);
   }
   .mobile-bar .btn { min-height: 48px; padding: 0 12px; }
   body { padding-bottom: 72px; }
-  /* keep the hero booking bar clear of the fixed phone bar */
-  .hero { padding-bottom: 72px; }
+  /* keep the booking bar clear of the fixed phone bar */
+  .hero-booking { padding-bottom: 72px; }
 }
 
 @media (max-width: 640px) {
@@ -1125,7 +1203,7 @@ em { font-style: italic; }
   .hero__line:nth-child(2) > span { padding-left: 0; }
   .hero__ctas .text-link { display: none; }
   .booking { grid-template-columns: 1fr 1fr; border-radius: 16px; }
-  .booking__field { padding: 8px 14px; border-right: 0; border-bottom: 1px solid rgba(234, 226, 218, 0.14); }
+  .booking__field { padding: 8px 14px; border-right: 0; border-bottom: 1px solid rgba(247, 245, 238, 0.14); }
   .booking__field--where { grid-column: 1 / -1; }
   .booking__field:nth-child(4) { display: none; }
   .booking__note { padding: 10px 6px 2px; }
@@ -1152,7 +1230,7 @@ em { font-style: italic; }
 @media (max-height: 520px) and (orientation: landscape) {
   .hero { min-height: 0; padding-top: calc(var(--header-h) + 24px); }
   .hero__title { font-size: clamp(2.6rem, 8vw, 4rem); }
-  .hero__booking { display: none; }
+  .hero-booking { display: none; }
   .intro, .journey, .offers, .resp, .reviews, .journal { min-height: 0; }
   .lands__slide, .lands--anim .lands__stage { min-height: 0; }
   .chapter { height: auto; min-height: 100svh; position: relative; }

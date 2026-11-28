@@ -1,14 +1,11 @@
 import Image from "next/image";
-import Backdrop from "../Backdrop";
 import { experiences } from "@/content/site";
-import { img } from "@/content/images";
 
-// Mountain view behind a centred heading, with a row of tall photo cards rising from the bottom edge.
+// Row of tall photo cards rising from the bottom edge, under a centred heading on a solid ground.
 export default function Experiences() {
   return (
     <section id="experiences" className="exp dark" aria-labelledby="exp-title">
-      <Backdrop image={img.expBgMountainMist} alt="Low cloud drifting over the forested hills around Munnar" shade="soft" parallax={0} />
-      {/* Colour grade and film grain over the photo */}
+      {/* Colour wash and film grain over the solid ground */}
       <div className="exp__veil" aria-hidden="true" />
       <div className="exp__grain" aria-hidden="true" />
 
