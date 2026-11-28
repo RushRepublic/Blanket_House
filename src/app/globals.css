@@ -616,14 +616,16 @@ em { font-style: italic; }
   position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(to right, rgba(5, 10, 7, 0.88) 0%, rgba(5, 10, 7, 0.6) 32%, transparent 62%);
 }
+/* Fills the whole card (not just bottom-anchored) and lays its two children out as a column:
+   the ghost row stays pinned near the top, .chapter__main is pushed to the bottom via its own
+   margin-top: auto, and the flexible gap between them silently absorbs whatever space is left —
+   there's no way for the two to collide, and the ghost reads as sitting "on top" of the card
+   exactly like the old full-bleed version did, without that version's overlap bug. */
 .chapter__body {
-  position: absolute; inset: auto 0 0 0;
-  padding-bottom: clamp(40px, 7vh, 80px);
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding-top: clamp(24px, 4vh, 48px); padding-bottom: clamp(40px, 7vh, 80px);
 }
-/* In normal flow inside .chapter__body, above .chapter__main — not absolutely positioned over
-   the whole card with viewport-relative offsets, which had to be re-tuned per breakpoint and
-   still broke on short viewports or whenever the eyebrow below wrapped to a second line. Letting
-   the browser's own layout stack it above the heading guarantees no overlap on any screen. */
 .chapter__ghost-row {
   position: relative; width: 100%; height: clamp(56px, 16vw, 150px);
   margin-bottom: clamp(8px, 2vw, 20px); overflow: hidden; pointer-events: none;
@@ -651,7 +653,7 @@ em { font-style: italic; }
   background: rgba(247, 245, 238, 0.12);
   backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
-.chapter__main { display: grid; justify-items: start; max-width: 42rem; }
+.chapter__main { display: grid; justify-items: start; max-width: 42rem; margin-top: auto; }
 .chapter__name {
   font-family: var(--font-display); font-weight: 500;
   font-size: var(--fs-h3); line-height: 1.04;
@@ -892,6 +894,10 @@ em { font-style: italic; }
    Responsible Blanket
    ========================================================================== */
 .resp { min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: clamp(120px, 14vw, 200px); }
+/* The photo's actual subject (the couple with the umbrella) sits in its right third — on a
+   narrow/tall mobile crop, object-fit:cover's default centred position cropped past them
+   entirely, leaving only the plain hillside on the left/middle of the frame visible. */
+.resp .backdrop__img img { object-position: 78% 55%; }
 /* The top stop was rgba(6,12,9,0.92) — close to --ink but not an exact match, and at 92% opacity
    it still let a sliver of photo show through, so right at the join with Journal's flat --ink
    there was a faint but visible tonal seam. Starting from solid --ink instead removes it. */
@@ -1106,6 +1112,11 @@ em { font-style: italic; }
   .journey .h2, .offers .h2, .journal__head .h2, .plan__title {
     font-size: var(--fs-h2); max-width: 14ch; white-space: normal;
   }
+  /* Forcing a full-viewport-tall section made sense with the stats in one wide row, but once
+     .resp__stats stacks to a single column below (see the 640px breakpoint) that same height
+     just reads as a lot of empty, sparse scrolling — tightened up here instead. */
+  .resp { min-height: 0; padding-block: clamp(64px, 14vw, 120px); }
+  .resp__stats { gap: 20px; margin-block: 32px 24px; }
   .stays__title { font-size: var(--fs-h2); }
   .stays__sub { max-width: 32ch; white-space: normal; }
   .journey__feature-title, .offers__seasonal-title, .offers__list h3 { font-size: var(--fs-h3); white-space: normal; }
