@@ -1,21 +1,36 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import { site } from "@/content/site";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
-// Fonts are downloaded at build time and served from our own domain (no layout shift, no Google request).
-const display = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+// Self-hosted (next/font/local) rather than fetched from Google at build time: next/font/google
+// needs to reach fonts.googleapis.com/fonts.gstatic.com during `next build`, which some hosts'
+// build servers block outbound — that reliably failed the build there with "Cannot read
+// properties of null" from the Google font loader, even though the exact same build succeeds
+// wherever that network access is available. The files here are the same Playfair Display /
+// Montserrat weights, just vendored into the repo so the build never depends on that request.
+const display = localFont({
+  src: [
+    { path: "../assets/fonts/playfair-400.ttf", weight: "400", style: "normal" },
+    { path: "../assets/fonts/playfair-500.ttf", weight: "500", style: "normal" },
+    { path: "../assets/fonts/playfair-600.ttf", weight: "600", style: "normal" },
+    { path: "../assets/fonts/playfair-700.ttf", weight: "700", style: "normal" },
+    { path: "../assets/fonts/playfair-400-italic.ttf", weight: "400", style: "italic" },
+    { path: "../assets/fonts/playfair-500-italic.ttf", weight: "500", style: "italic" },
+    { path: "../assets/fonts/playfair-600-italic.ttf", weight: "600", style: "italic" },
+    { path: "../assets/fonts/playfair-700-italic.ttf", weight: "700", style: "italic" },
+  ],
   variable: "--font-display",
   display: "swap",
 });
 
-const sans = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
+const sans = localFont({
+  src: [
+    { path: "../assets/fonts/montserrat-400.ttf", weight: "400", style: "normal" },
+    { path: "../assets/fonts/montserrat-500.ttf", weight: "500", style: "normal" },
+    { path: "../assets/fonts/montserrat-700.ttf", weight: "700", style: "normal" },
+  ],
   variable: "--font-sans",
   display: "swap",
 });
