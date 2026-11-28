@@ -5,6 +5,8 @@ import { stays } from "@/content/site";
 
 export default function BookingBar() {
   const [message, setMessage] = useState("");
+  const [checkin, setCheckin] = useState("");
+  const [checkout, setCheckout] = useState("");
 
   // TODO: hand the search to the booking engine once Blanket confirms which one it uses.
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -32,11 +34,29 @@ export default function BookingBar() {
       </label>
       <label className="booking__field">
         <span>Check-in</span>
-        <input type="date" name="checkin" />
+        <div className="booking__date">
+          <input
+            type="date"
+            name="checkin"
+            value={checkin}
+            onChange={(e) => setCheckin(e.target.value)}
+            className={checkin ? undefined : "is-empty"}
+          />
+          {!checkin && <span className="booking__date-placeholder" aria-hidden="true">dd/mm/yyyy</span>}
+        </div>
       </label>
       <label className="booking__field">
         <span>Check-out</span>
-        <input type="date" name="checkout" />
+        <div className="booking__date">
+          <input
+            type="date"
+            name="checkout"
+            value={checkout}
+            onChange={(e) => setCheckout(e.target.value)}
+            className={checkout ? undefined : "is-empty"}
+          />
+          {!checkout && <span className="booking__date-placeholder" aria-hidden="true">dd/mm/yyyy</span>}
+        </div>
       </label>
       <label className="booking__field">
         <span>Guests</span>

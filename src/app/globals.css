@@ -366,6 +366,16 @@ em { font-style: italic; }
 }
 .booking__field select option { color: var(--ink); background: var(--ivory); }
 .booking__field:focus-within span { color: var(--ivory); }
+/* An empty <input type="date"> renders its own locale placeholder (e.g. "dd/mm/yyyy") on most
+   desktop browsers, but on Android Chrome it renders nothing at all until tapped, reading as a
+   blank field. The .is-empty input's own text is hidden and a real placeholder span takes its
+   place, so the field looks the same (and is never blank) on every platform. */
+.booking__date { position: relative; }
+.booking__date input.is-empty { color: transparent; }
+.booking__date-placeholder {
+  position: absolute; inset: 4px 0 0 0; display: flex; align-items: center;
+  color: var(--faint); font-size: 1rem; pointer-events: none;
+}
 .booking__submit { margin-left: 10px; min-height: 56px; align-self: center; }
 .booking__note { grid-column: 1 / -1; padding: 10px 24px 4px; font-size: var(--fs-small); color: var(--faint); }
 
