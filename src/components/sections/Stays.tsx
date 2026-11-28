@@ -39,21 +39,27 @@ export default function Stays() {
             </div>
             <div className="chapter__shade" aria-hidden="true" />
             <div className="chapter__dim" aria-hidden="true" />
-            <svg className="chapter__ghost" aria-hidden="true">
-              <defs>
-                <mask id={`ghost-mask-${s.slug}`}>
-                  <text x="97%" y="10%" className="chapter__ghost-text" fill="#fff">{s.location}</text>
-                </mask>
-              </defs>
-              <text x="97%" y="10%" className="chapter__ghost-text chapter__ghost-text--stroke">{s.location}</text>
-            </svg>
-            <div
-              className="chapter__ghost-glass"
-              aria-hidden="true"
-              style={{ WebkitMaskImage: `url(#ghost-mask-${s.slug})`, maskImage: `url(#ghost-mask-${s.slug})` } as React.CSSProperties}
-            />
 
             <div className="chapter__body wrap">
+              {/* In normal document flow now, not position:absolute over the whole card — it used
+                  to be sized/placed by viewport-relative offsets tuned for one device height, so a
+                  short viewport (or an eyebrow that wrapped to a second line) could still push the
+                  body content up into it. Stacked in flow above .chapter__main, the browser's own
+                  layout guarantees it never overlaps, on any screen. */}
+              <div className="chapter__ghost-row" aria-hidden="true">
+                <svg className="chapter__ghost">
+                  <defs>
+                    <mask id={`ghost-mask-${s.slug}`}>
+                      <text x="100%" y="0" className="chapter__ghost-text" fill="#fff">{s.location}</text>
+                    </mask>
+                  </defs>
+                  <text x="100%" y="0" className="chapter__ghost-text chapter__ghost-text--stroke">{s.location}</text>
+                </svg>
+                <div
+                  className="chapter__ghost-glass"
+                  style={{ WebkitMaskImage: `url(#ghost-mask-${s.slug})`, maskImage: `url(#ghost-mask-${s.slug})` } as React.CSSProperties}
+                />
+              </div>
               <div className="chapter__main">
                 <p className="eyebrow eyebrow--gold">
                   {s.location} · {s.landscape}

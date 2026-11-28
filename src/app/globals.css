@@ -599,11 +599,6 @@ em { font-style: italic; }
   max-width: var(--max); margin-inline: auto;
   border-radius: clamp(16px, 2vw, 32px);
   border: 1px solid rgba(247, 245, 238, 0.12);
-  /* Shared by .chapter__ghost and .chapter__ghost-glass, which are siblings, not ancestor/
-     descendant — defined here (not on either of them) so both inherit the same value and move
-     together. Defining it on just one left the other un-shifted on mobile, rendering as a second,
-     misaligned "ghost of a ghost" a few vh below the real outline. */
-  --ghost-font: min(11vw, 20vh, 13rem); --ghost-shift: 0;
 }
 .chapter__media { position: absolute; inset: 0; z-index: -2; transform-origin: center 30%; }
 .chapter-dwell { height: 70svh; }
@@ -621,38 +616,40 @@ em { font-style: italic; }
   position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(to right, rgba(5, 10, 7, 0.88) 0%, rgba(5, 10, 7, 0.6) 32%, transparent 62%);
 }
+.chapter__body {
+  position: absolute; inset: auto 0 0 0;
+  padding-bottom: clamp(40px, 7vh, 80px);
+}
+/* In normal flow inside .chapter__body, above .chapter__main — not absolutely positioned over
+   the whole card with viewport-relative offsets, which had to be re-tuned per breakpoint and
+   still broke on short viewports or whenever the eyebrow below wrapped to a second line. Letting
+   the browser's own layout stack it above the heading guarantees no overlap on any screen. */
+.chapter__ghost-row {
+  position: relative; width: 100%; height: clamp(56px, 16vw, 150px);
+  margin-bottom: clamp(8px, 2vw, 20px); overflow: hidden; pointer-events: none;
+}
 /* The outlined word and its frosted-glass mask are both plain SVG <text>, drawn at the same x/y
    (set as plain SVG attributes, not CSS — CSS x/y on SVG text is unreliable across browsers; when
    unsupported it silently fell back to x=0/y=0) so the two copies land in the same place by
    construction — no JS measurement needed, and none of background-clip:text's unreliability with
-   backdrop-filter (that rendered as a blurred rectangle instead of clipping to the glyphs).
-   dominant-baseline: hanging anchors the TOP of the glyphs at y instead of the usual baseline —
-   with the baseline anchor, this font's size (up to 13rem) put most of the glyph body above y,
-   clipped away entirely by .chapter's overflow:hidden. Hanging keeps the glyphs below y regardless
-   of font-size, so there's nothing above the card's top edge left to clip. */
+   backdrop-filter (that rendered as a blurred rectangle instead of clipping to the glyphs). */
 .chapter__ghost {
   /* An <svg> is a replaced element: position:absolute + inset:0 alone doesn't stretch it to fill
      the containing block the way it would a <div> — without explicit width/height it keeps its
      intrinsic default size (300x150), which silently made every x/y% on the text resolve against
-     that tiny box instead of the actual card. */
-  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; overflow: visible; pointer-events: none;
-  transform: translateY(var(--ghost-shift));
+     that tiny box instead of the actual row. */
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
 }
 .chapter__ghost-text {
-  font-family: var(--font-display); font-weight: 500; font-size: var(--ghost-font);
+  font-family: var(--font-display); font-weight: 500; font-size: clamp(2.2rem, 11vw, 5.5rem);
   letter-spacing: 0.02em; text-transform: uppercase;
   text-anchor: end; dominant-baseline: hanging;
 }
 .chapter__ghost-text--stroke { fill: none; stroke: rgba(247, 245, 238, 0.6); stroke-width: 1px; }
 .chapter__ghost-glass {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  transform: translateY(var(--ghost-shift));
+  position: absolute; inset: 0;
   background: rgba(247, 245, 238, 0.12);
   backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
-}
-.chapter__body {
-  position: absolute; inset: auto 0 0 0;
-  padding-bottom: clamp(40px, 7vh, 80px);
 }
 .chapter__main { display: grid; justify-items: start; max-width: 42rem; }
 .chapter__name {
@@ -1137,21 +1134,28 @@ em { font-style: italic; }
 
   /* On a phone-width viewport the 1440px max-width never kicks in, so margin-inline:auto has
      nothing to centre — the card sat flush against the screen edges. A real inline margin keeps
-     the same page gutter visible outside the card as elsewhere on mobile. */
-  .chapter { min-height: 0; margin-inline: var(--gutter); }
+     the same page gutter visible outside the card as elsewhere on mobile.
+     min-height used to be 0 here, leaving the card's real height at a plain 80svh — on a device
+     tall enough to wrap the eyebrow and the "Stay in" list, .chapter__body's actual content could
+     run taller than that, and since .chapter has overflow:hidden, the excess got clipped off its
+     top edge — which, being first in flow, is exactly where the ghost word sits, hiding it
+     entirely rather than overlapping anything. min(100svh, …) keeps the card from exceeding the
+     viewport on short/landscape screens, while giving long content enough room most of the time. */
+  .chapter { min-height: min(100svh, 760px); margin-inline: var(--gutter); }
   /* The desktop shade was deliberately lightened so the photo reads clearly, but on the narrow
      mobile card the text sits directly over the image with very little width to breathe, so it
      needs its own minimal readability gradient right behind it. Extra inline padding keeps the
      copy off the card's rounded edge instead of inheriting the page's slim 16px mobile gutter. */
   .chapter__body {
-    padding-bottom: 40px; padding-top: 48px; padding-inline: 28px;
+    /* Less top padding than before: the ghost row above .chapter__main already adds its own
+       height and margin-bottom, so the old 48px on top of that was spending height twice over,
+       pushing the total content closer to overflowing the card's fixed height. */
+    padding-bottom: 40px; padding-top: 24px; padding-inline: 28px;
     background: linear-gradient(to top, rgba(5, 10, 7, 0.85) 0%, rgba(5, 10, 7, 0.55) 60%, transparent 100%);
   }
   .chapter-dwell { height: 35svh; }
   .chapter__facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  /* Smaller and higher than on desktop: at this card height the full-size ghost word's descender
-     was overlapping the eyebrow/heading pinned below it, leaving no gap between the two. */
-  .chapter { --ghost-font: 9vw; --ghost-shift: -3vh; }
+  .chapter__ghost-row { height: clamp(44px, 11vw, 90px); margin-bottom: clamp(6px, 1.5vw, 14px); }
 
   .moments__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .moments__col:nth-child(n + 3) { display: none; }
