@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { site } from "@/content/site";
 import SmoothScroll from "@/components/SmoothScroll";
+import CursorFx from "@/components/CursorFx";
 import "./globals.css";
 
 // Self-hosted (next/font/local) rather than fetched from Google at build time: next/font/google
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <SmoothScroll />
+        <CursorFx />
         {children}
       </body>
     </html>

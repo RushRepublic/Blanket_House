@@ -199,7 +199,7 @@ export default function MistLayer() {
     const MIST = small ? 160 : 288; // mist resolution (short side)
     const DISPLAY_SCALE = small ? 0.35 : 0.5;
     const PRESSURE_STEPS = small ? 10 : 18;
-    const STRENGTH = small ? 0.24 : 0.36;
+    const STRENGTH = small ? 0.17 : 0.26;
 
     /* ---------- WebGL helpers ---------- */
     const compile = (type: number, src: string) => {

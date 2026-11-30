@@ -138,9 +138,19 @@ export default function ScrollEffects() {
         if (lands) {
           lands.classList.add("lands--anim");
           const slides = gsap.utils.toArray<HTMLElement>(".lands__slide", lands);
+          // The same crossfade sequence, just compressed into far less forced scroll distance on
+          // phones — on desktop each extra 110% of viewport height reads as a deliberate pause,
+          // but stacked three slides deep on a phone already short on patience it's just more
+          // scrolling for the same animation.
           const tl = gsap.timeline({
             defaults: { ease: "none" },
-            scrollTrigger: { trigger: lands, start: "top top", end: `+=${slides.length * 110}%`, pin: true, scrub: 0.8 },
+            scrollTrigger: {
+              trigger: lands,
+              start: "top top",
+              end: `+=${slides.length * (desktop ? 110 : 60)}%`,
+              pin: true,
+              scrub: 0.8,
+            },
           });
           tl.fromTo(
             slides[0].querySelector(".lands__img"),

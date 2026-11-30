@@ -71,7 +71,13 @@ export default function Stays() {
                 <dl className="chapter__facts">
                   <div>
                     <dt>Stay in</dt>
-                    <dd>{s.rooms.join(" · ")}</dd>
+                    <dd>
+                      <ul className="chapter__rooms">
+                        {s.rooms.map((room) => (
+                          <li key={room}>{room}</li>
+                        ))}
+                      </ul>
+                    </dd>
                   </div>
                 </dl>
                 <div className="chapter__ctas">
@@ -81,8 +87,10 @@ export default function Stays() {
               </div>
             </div>
           </article>,
-          // Empty scroll space that keeps each resort on screen for a while before the next one slides over it.
-          <div key={`${s.slug}-dwell`} className="chapter-dwell" aria-hidden="true" />,
+          // Empty scroll space that keeps each resort on screen for a while before the next one
+          // slides over it — the last resort has no "next" to hand off to, so skip its dwell
+          // entirely rather than add scroll distance with nothing for it to do.
+          i < stays.length - 1 && <div key={`${s.slug}-dwell`} className="chapter-dwell" aria-hidden="true" />,
         ])}
       </div>
     </section>

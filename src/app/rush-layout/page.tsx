@@ -45,12 +45,6 @@ export default function RushLayout() {
       </main>
       <Footer />
 
-      {/* Phone-only booking bar */}
-      <nav className="mobile-bar" aria-label="Quick booking">
-        <a href="#book" className="btn btn--gold">Book now</a>
-        <a href="#plan" className="btn btn--line-light">Enquire</a>
-      </nav>
-
       <MistLayer />
       <Drizzle />
       <ScrollEffects />
