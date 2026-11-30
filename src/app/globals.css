@@ -622,8 +622,12 @@ body.has-cursor-fx [role="button"] { cursor: none; }
      (media, shade, ghost label, body) is positioned with inset/right relative to this box,
      so narrowing it here keeps the whole chapter contained in one place. */
   max-width: var(--max); margin-inline: auto;
-  border-radius: clamp(16px, 2vw, 32px);
-  border: 1px solid rgba(247, 245, 238, 0.12);
+  /* Same torn-paper deckle edge used on the Journal cards and the Responsible photo, instead
+     of a plain rounded rect. */
+  -webkit-mask-image: url("/torn-edge.svg"); mask-image: url("/torn-edge.svg");
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  filter: drop-shadow(0 0 1.5px #d8b273);
 }
 .chapter__media { position: absolute; inset: 0; z-index: -2; transform-origin: center 30%; }
 .chapter-dwell { height: 70svh; }
@@ -785,8 +789,8 @@ body.has-cursor-fx [role="button"] { cursor: none; }
    ========================================================================== */
 .journey { min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: clamp(48px, 6vh, 72px); }
 .journey .h2 { font-size: 38px; max-width: none; white-space: nowrap; }
-/* The bottom was left plain (no ink fade), so it cut hard into Offers' own top edge, which was
-   just as plain — the two photos met with a flat, visible seam. Both now fade to ink at the join. */
+/* Fades to solid ink at the bottom so the photo blends cleanly into Offers' own solid-ink
+   ground right below it, instead of cutting against it with a flat, visible seam. */
 .journey .backdrop__shade {
   background:
     linear-gradient(180deg, var(--ink) 0%, transparent 12%, transparent 85%, var(--ink) 100%),
@@ -839,34 +843,60 @@ body.has-cursor-fx [role="button"] { cursor: none; }
 
 
 /* ==========================================================================
-   Offers
+   Offers — solid ground, card-based (deliberately not another text-over-photo
+   section: Journey right before it and Journal right after already are)
    ========================================================================== */
-.offers { min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: clamp(120px, 14vw, 200px); }
-/* Fades to ink at both edges: into Journey's own now-matching bottom fade above, and into the
-   flat-ink Journal section below (which has no photo of its own to blend with). */
-.offers .backdrop__shade {
-  background:
-    linear-gradient(180deg, var(--ink) 0%, transparent 15%, transparent 85%, var(--ink) 100%),
-    linear-gradient(100deg, rgba(10, 18, 14, 0.88) 0%, rgba(10, 18, 14, 0.6) 45%, rgba(10, 18, 14, 0.25) 100%);
+.offers { padding-block: clamp(110px, 13vw, 180px); background: var(--ink); }
+.offers__inner { display: grid; justify-items: center; gap: clamp(48px, 6vw, 72px); }
+.offers__head { text-align: center; display: grid; justify-items: center; gap: 4px; max-width: 34rem; }
+.offers__head .h2 { font-size: 38px; max-width: none; }
+/* A gold pill badge instead of plain gold text — this is the one eyebrow on the page introducing
+   a benefit/incentive section, so it reads as a small badge of its own rather than a label. */
+.offers__eyebrow {
+  display: inline-flex; margin-bottom: 14px;
+  padding: 8px 20px; border-radius: 999px;
+  border: 1px solid rgba(174, 137, 88, 0.4);
+  background: rgba(174, 137, 88, 0.12);
 }
-.offers .h2 { font-size: 38px; max-width: none; white-space: nowrap; }
-.offers__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px clamp(48px, 8vw, 140px); align-items: end; }
-.offers__head { display: grid; justify-items: start; }
-.offers__seasonal { display: grid; justify-items: start; gap: 12px; margin-top: clamp(40px, 8vh, 88px); }
-.offers__seasonal .eyebrow { margin: 0; }
-.offers__seasonal-title { font-family: var(--font-display); font-style: italic; font-size: 38px; line-height: 1; margin-bottom: 14px; white-space: nowrap; }
-.offers__list li {
-  display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 20px; row-gap: 6px;
-  padding-block: 28px; border-top: 1px solid var(--hair);
+
+.offers__grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px);
+  width: 100%; max-width: 76rem;
 }
-.offers__list li:last-child { border-bottom: 1px solid var(--hair); }
-.offers__num { grid-row: span 2; font-family: var(--font-display); font-style: italic; font-size: 1.4rem; color: var(--gold); }
-.offers__list h3 { font-family: var(--font-display); font-weight: 500; font-size: 38px; line-height: 1.04; white-space: nowrap; }
+.offer-card {
+  display: grid; justify-items: start; align-content: start; gap: 10px;
+  padding: clamp(26px, 3vw, 34px); border: 1px solid var(--hair); border-radius: 20px;
+  background: rgba(247, 245, 238, 0.04);
+}
+.offer-card__num { font-family: var(--font-display); font-style: italic; font-size: 1.6rem; color: var(--gold); }
+.offer-card h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.55rem; line-height: 1.12; }
+
+/* The seasonal offer as its own photo-and-copy banner — a distinct, more promotional shape
+   than the plain reason cards above, so it reads as "this season's deal" rather than a fourth
+   identical card. */
+.offers__seasonal {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%; max-width: 76rem; min-height: 280px;
+  border: 1px solid var(--hair); border-radius: 24px; overflow: hidden;
+  background: rgba(247, 245, 238, 0.04);
+}
+.offers__seasonal-media { position: relative; }
+.offers__seasonal-media img { object-fit: cover; }
+.offers__seasonal-copy {
+  display: grid; justify-items: start; align-content: center; gap: 12px;
+  padding: clamp(32px, 4vw, 56px);
+}
+.offers__seasonal-copy .eyebrow { margin: 0; }
+.offers__seasonal-title { font-family: var(--font-display); font-style: italic; font-size: 32px; line-height: 1.15; }
 
 /* ==========================================================================
    Journal
    ========================================================================== */
-.journal { min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: calc(var(--header-h) + clamp(24px, 4vh, 48px)) clamp(32px, 5vh, 56px); background: var(--ink); }
+/* No forced min-height: with Offers now a compact card layout rather than its old full-viewport
+   photo section, the empty space this used to leave above/below Journal's centered content
+   (to pad it out to one full screen) read as a dead gap right after it — sized to its own
+   content instead, same as Offers now is. */
+.journal { display: flex; align-items: center; overflow: hidden; padding-block: calc(var(--header-h) + clamp(24px, 4vh, 48px)) clamp(32px, 5vh, 56px); background: var(--ink); }
 .journal__inner { display: grid; gap: clamp(20px, 3vh, 32px); }
 .journal__head { display: grid; justify-items: start; gap: 4px; max-width: 42rem; }
 .journal__head .h2 { max-width: none; white-space: nowrap; margin-bottom: 10px; font-size: 38px; line-height: 1.2; padding-bottom: 0.08em; }
@@ -925,28 +955,38 @@ body.has-cursor-fx [role="button"] { cursor: none; }
 }
 
 /* ==========================================================================
-   Responsible Blanket
+   Responsible Blanket — a content/photo split (the same side-by-side pattern
+   Destinations/Seasons already uses) instead of text floating over a full-
+   bleed photo, so it reads differently from both the old version and the
+   Offers redesign right before it.
    ========================================================================== */
-.resp { min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding-block: clamp(120px, 14vw, 200px); }
-/* The photo's actual subject (the couple with the umbrella) sits in its right third — on a
-   narrow/tall mobile crop, object-fit:cover's default centred position cropped past them
-   entirely, leaving only the plain hillside on the left/middle of the frame visible. */
-.resp .backdrop__img img { object-position: 78% 55%; }
-/* The top stop was rgba(6,12,9,0.92) — close to --ink but not an exact match, and at 92% opacity
-   it still let a sliver of photo show through, so right at the join with Journal's flat --ink
-   there was a faint but visible tonal seam. Starting from solid --ink instead removes it. */
-.resp .backdrop__shade {
-  background:
-    linear-gradient(180deg, var(--ink) 0%, rgba(7, 14, 10, 0.55) 18%, transparent 40%, transparent 78%, rgba(15, 26, 20, 0.97) 100%),
-    linear-gradient(100deg, rgba(10, 18, 14, 0.88) 0%, rgba(10, 18, 14, 0.6) 45%, rgba(10, 18, 14, 0.25) 100%);
+.resp { display: flex; background: var(--ink); min-height: 640px; padding-block: clamp(56px, 7vw, 100px); }
+/* next/image's fill mode sizes itself to 100%/inset:0 of its positioned ancestor, which doesn't
+   combine correctly with padding on that same element — an inner frame offset with inset
+   (rather than padding) is what actually produces the gap, and gives the rounded corners
+   something to clip against. */
+.resp__media { position: relative; flex: 1 1 46%; }
+/* Same torn-paper deckle edge as the Journal story cards, rather than a plain rounded rect. */
+.resp__media-frame {
+  position: absolute; inset: clamp(16px, 2vw, 32px);
+  -webkit-mask-image: url("/torn-edge.svg"); mask-image: url("/torn-edge.svg");
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  filter: drop-shadow(0 0 1.5px #d8b273);
 }
-.resp__inner { display: grid; justify-items: start; }
-.resp__title { max-width: 24ch; font-size: 38px; }
+.resp__media-frame img { object-fit: cover; }
+.resp__body { flex: 1 1 54%; display: flex; align-items: center; }
+.resp__content { width: 100%; max-width: 46rem; padding-inline: clamp(32px, 6vw, 96px); }
+.resp__title { max-width: 20ch; font-size: 38px; }
 .resp__lede { margin-top: 22px; max-width: 32rem; font-size: var(--fs-body); color: var(--mist); }
-.resp__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-block: 56px 40px; }
-.resp__stats > div { display: flex; flex-direction: column-reverse; gap: 8px; padding-top: 18px; border-top: 1px solid var(--hair); }
-.resp__stats dd { font-family: var(--font-display); font-size: clamp(3rem, 5vw, 4.6rem); line-height: 1; }
-.resp__stats dt { font-size: 0.875rem; color: var(--mist); white-space: nowrap; }
+
+.resp__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); margin-block: 40px 36px; }
+.resp__stats > div {
+  display: grid; gap: 6px; padding: 18px clamp(12px, 1.6vw, 18px);
+  border: 1px solid var(--hair); border-radius: 14px; background: rgba(247, 245, 238, 0.04);
+}
+.resp__stats dt { font-family: var(--font-display); font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1; color: var(--gold); }
+.resp__stats dd { font-size: 0.8125rem; color: var(--mist); line-height: 1.3; }
 
 /* ==========================================================================
    Reviews
@@ -1144,23 +1184,27 @@ body.has-cursor-fx [role="button"] { cursor: none; }
   .journey .h2, .offers .h2, .journal__head .h2, .plan__title {
     font-size: var(--fs-h2); max-width: 14ch; white-space: normal;
   }
-  /* Forcing a full-viewport-tall section made sense with the stats in one wide row, but once
-     .resp__stats stacks to a single column below (see the 640px breakpoint) that same height
-     just reads as a lot of empty, sparse scrolling — tightened up here instead. */
-  .resp { min-height: 0; padding-block: clamp(64px, 14vw, 120px); }
-  .resp__stats { gap: 20px; margin-block: 32px 24px; }
+  /* The side-by-side split has no room on a phone, so it stacks: photo on top, content below. */
+  .resp { flex-direction: column; min-height: 0; }
+  .resp__media { flex: none; height: 42vh; min-height: 260px; }
+  .resp__body { padding-block: clamp(48px, 10vw, 80px); }
+  .resp__content { padding-inline: var(--gutter); max-width: none; }
+  .resp__stats { gap: 12px; margin-block: 28px 24px; }
   /* Same story for Intro, Journeys and Offers: their desktop min-height:100svh pads every one of
      them out to a full screen even though the actual content (a short statement, a route card, an
      offers list) is nowhere near that tall on a phone — across this many sections that forced
      empty space adds up to a lot of pure scrolling with nothing in it. */
   .intro { min-height: 0; }
   .journey { min-height: 0; }
-  .offers { min-height: 0; padding-block: clamp(64px, 12vw, 120px); }
+  .offers { padding-block: clamp(64px, 12vw, 120px); }
+  .offers__grid { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+  .offers__seasonal { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+  .offers__seasonal-media { min-height: 220px; }
   .map { padding-block: clamp(56px, 12vw, 100px); }
   .plan { padding-block: clamp(64px, 14vw, 120px); }
   .stays__title { font-size: var(--fs-h2); }
   .stays__sub { max-width: 32ch; white-space: normal; }
-  .journey__feature-title, .offers__seasonal-title, .offers__list h3 { font-size: var(--fs-h3); white-space: normal; }
+  .journey__feature-title, .offers__seasonal-title { font-size: var(--fs-h3); white-space: normal; }
   .journal { min-height: 0; padding-block: calc(var(--header-h) + 20px) 28px; }
   .journal__inner { gap: 16px; }
   .journal__head .h2 { margin-bottom: 4px; }
@@ -1243,10 +1287,9 @@ body.has-cursor-fx [role="button"] { cursor: none; }
   .review-carousel__track { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
   .review-carousel__card { flex: 0 0 82vw; max-width: none; }
 
-  .journey__grid, .offers__grid, .map__grid, .plan__grid { grid-template-columns: minmax(0, 1fr); }
+  .journey__grid, .map__grid, .plan__grid { grid-template-columns: minmax(0, 1fr); }
   .journey { padding-block: 104px 80px; }
   .journey-road { display: none; }
-  .offers__seasonal { margin-top: 32px; }
 
 
   .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1265,7 +1308,6 @@ body.has-cursor-fx [role="button"] { cursor: none; }
   .booking__field:nth-child(4) { display: none; }
   .booking__note { padding: 10px 6px 2px; }
   .resp__stats { grid-template-columns: minmax(0, 1fr); }
-  .offers__list li { grid-template-columns: 44px minmax(0, 1fr); }
   .footer__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 20px; }
   .map__pin text { font-size: 24px; }
   .moments__title { font-size: clamp(2.6rem, 12vw, 3.4rem); }
