@@ -1195,9 +1195,12 @@ body.has-cursor-fx [role="button"] { cursor: none; }
      viewport on short/landscape screens, while giving long content enough room most of the time.
      The desktop sticky offset (top: 10vh) was never overridden here, so the card's bottom edge —
      with its full card height stacked under that offset — landed right at or past the bottom of
-     the viewport, clipping the CTAs. A smaller offset plus a slightly shorter cap leaves real
-     headroom instead of exactly filling (or overflowing) the screen. */
-  .chapter { position: sticky; top: 2vh; min-height: min(92svh, 720px); margin-inline: var(--gutter); }
+     the viewport, clipping the CTAs. The fixed site header (position: fixed, above everything)
+     is what the offset actually needs to clear — dropping it to a flat 2vh once put the card's
+     top, ghost word included, right underneath that header instead, hiding it. Anchoring the
+     offset to --header-h keeps the card below the header while still leaving headroom at the
+     bottom. */
+  .chapter { position: sticky; top: calc(var(--header-h) + 8px); min-height: min(calc(96svh - var(--header-h) - 8px), 680px); margin-inline: var(--gutter); }
   /* The desktop shade was deliberately lightened so the photo reads clearly, but on the narrow
      mobile card the text sits directly over the image with very little width to breathe, so it
      needs its own minimal readability gradient right behind it. Extra inline padding keeps the
