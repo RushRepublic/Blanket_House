@@ -9,9 +9,9 @@ export default function Offers() {
     <section id="offers" className="offers dark" aria-labelledby="offers-title">
       <div className="wrap offers__inner">
         <header className="offers__head">
-          <p className="eyebrow eyebrow--gold offers__eyebrow">Offers</p>
+          <p className="eyebrow eyebrow--gold offers__eyebrow">Chapter VII · Gifts along the way</p>
           <h2 id="offers-title" className="h2" data-split>
-            Book direct, stay better
+            A little more to your story
           </h2>
         </header>
 
@@ -20,7 +20,7 @@ export default function Offers() {
             <li key={o.title} className="offer-card" data-fade>
               <span className="offer-card__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               <h3>{o.title}</h3>
-              <p className="placeholder">{o.text}</p>
+              <p>{o.text}</p>
             </li>
           ))}
         </ul>
@@ -36,9 +36,9 @@ export default function Offers() {
             />
           </div>
           <div className="offers__seasonal-copy">
-            <span className="eyebrow eyebrow--gold">Seasonal offer</span>
-            <span className="offers__seasonal-title">[Offer name and dates]</span>
-            <a href="#offers" className="btn btn--gold">See all offers</a>
+            <span className="eyebrow eyebrow--gold">A future seasonal chapter</span>
+            <span className="offers__seasonal-title">Stay a little longer</span>
+            <a href="#plan" className="btn btn--gold">Ask what is available</a>
           </div>
         </div>
       </div>

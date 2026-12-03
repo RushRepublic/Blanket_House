@@ -9,12 +9,13 @@ export default function Journeys() {
 
       <div className="wrap journey__grid">
         <header className="journey__head">
-          <p className="eyebrow eyebrow--gold">Journeys</p>
+          <p className="eyebrow eyebrow--gold">Chapter V · The road between worlds</p>
           <h2 id="journey-title" className="h2" data-split>
-            One journey, more than one Blanket
+            The story need not end in one place
           </h2>
           <p className="journey__intro" data-fade>
-            Experience the river, the waterfall and the forest in one memorable trip, with transfers and activities thoughtfully planned for you.
+            Begin above a river. Follow the tea hills south. Arrive where the forest closes around you. We connect the stays,
+            the road and the moments between them, so the journey feels continuous.
           </p>
           <p className="journey__feature" data-fade>
             <span className="eyebrow eyebrow--gold">Featured journey</span>
@@ -23,8 +24,8 @@ export default function Journeys() {
             </span>
           </p>
           <div className="journey__ctas" data-fade>
-            <a href="#plan" className="btn btn--gold">View journey</a>
-            <a href="#plan" className="text-link text-link--light">Enquire</a>
+            <a href="#plan" className="btn btn--gold">Follow this journey</a>
+            <a href="#plan" className="text-link text-link--light">Shape my own</a>
           </div>
         </header>
 

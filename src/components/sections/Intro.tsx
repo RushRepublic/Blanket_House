@@ -1,7 +1,7 @@
 import Backdrop from "../Backdrop";
 import { img } from "@/content/images";
 
-const statement = "A different stay in every landscape. One way of being in nature.";
+const statement = "Somewhere, the world grows quiet.";
 
 export default function Intro() {
   return (
@@ -9,7 +9,7 @@ export default function Intro() {
       <Backdrop image={img.introHilltopAerial} shade="full" parallax={0} />
 
       <div className="intro__stage wrap">
-        <p className="eyebrow eyebrow--gold">Blanket Hotels &amp; Resorts</p>
+        <p className="eyebrow eyebrow--gold">Chapter I · The call to leave</p>
         <h2 id="intro-title" className="intro__statement" data-read>
           {statement.split(" ").map((word, i) => (
             <span key={i} className="read-w">
@@ -19,13 +19,14 @@ export default function Intro() {
         </h2>
         <div className="intro__copy">
           <p className="intro__lede">
-            Every Blanket stay is shaped by the place around it: the forest, the river, the hills and the people who live
-            beside them. Choose a place first, then choose how you want to spend your days.
+            You do not always need to go farther. Sometimes, you need to go deeper — beyond the familiar, into a landscape
+            where the day is measured in birdsong, rain and changing light.
           </p>
           <p>
-            Our story began in 2017 with a single hotel above a waterfall in Munnar. Built slowly and by hand, it reflected our respect for a landscape where heavy machinery could do more harm than good. That same approach continues to guide every Blanket property, as we work towards our goal of 15 resorts across Kerala and neighbouring states by 2030.
+            Wake beside a waterfall, dine above a river, or sleep where the forest begins. At Blanket, nature does not
+            surround your stay. It becomes part of it. Three landscapes are waiting; the first choice is yours.
           </p>
-          <a href="#responsible" className="text-link text-link--light">Our story and commitments</a>
+          <a href="#stays" className="text-link text-link--light">Find the world that calls to you</a>
         </div>
       </div>
     </section>

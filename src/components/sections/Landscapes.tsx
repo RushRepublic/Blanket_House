@@ -8,7 +8,11 @@ import { landscapes } from "@/content/site";
 export default function Landscapes() {
   return (
     <section className="lands dark" aria-labelledby="lands-title" data-lands>
-      <h2 id="lands-title" className="sr-only">Forest, river and hills: three Blanket landscapes</h2>
+      <div className="lands__chapter wrap" aria-hidden="true">
+        <p className="eyebrow eyebrow--gold">Chapter II · The three realms</p>
+        <p>Choose the world you enter</p>
+      </div>
+      <h2 id="lands-title" className="sr-only">Choose your world: forest, river or hills</h2>
       <div className="lands__stage">
         {landscapes.map((l, i) => (
           <div key={l.word} className="lands__slide" data-slide={i}>

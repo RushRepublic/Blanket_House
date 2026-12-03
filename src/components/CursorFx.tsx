@@ -4,58 +4,66 @@ import { useEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
 const INTERACTIVE = 'a, button, input, select, textarea, [role="button"]';
+const LABELLED = "[data-cursor-text]";
 
-// A small gold dot with a slower, trailing ring — replaces the system cursor on devices with a
-// real mouse. Touch/trackpad-only devices and prefers-reduced-motion keep the native cursor.
+// The nib ends at (8, 112), so the visible pen point remains the exact click hotspot.
 export default function CursorFx() {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
+  const quillRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-    if (!dot || !ring) return;
+    if (prefersReducedMotion() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const quill = quillRef.current;
+    const label = labelRef.current;
+    if (!quill || !label) return;
 
     document.body.classList.add("has-cursor-fx");
-
-    const setDotX = gsap.quickTo(dot, "x", { duration: 0.12, ease: "power3" });
-    const setDotY = gsap.quickTo(dot, "y", { duration: 0.12, ease: "power3" });
-    const setRingX = gsap.quickTo(ring, "x", { duration: 0.45, ease: "power3" });
-    const setRingY = gsap.quickTo(ring, "y", { duration: 0.45, ease: "power3" });
-
-    // Hidden until the first move so it doesn't flash at the top-left corner on load.
+    const setLabelX = gsap.quickTo(label, "x", { duration: 0.22, ease: "power3.out" });
+    const setLabelY = gsap.quickTo(label, "y", { duration: 0.22, ease: "power3.out" });
+    const setRotation = gsap.quickTo(quill, "rotation", { duration: 0.32, ease: "power3.out" });
     let revealed = false;
-    const onMove = (e: MouseEvent) => {
+    let previousX = 0;
+
+    const onMove = (event: MouseEvent) => {
       if (!revealed) {
         revealed = true;
-        gsap.to(dot, { opacity: 1, duration: 0.3 });
-        gsap.to(ring, { opacity: 0.55, duration: 0.3 });
+        previousX = event.clientX;
+        gsap.to(quill, { opacity: 1, duration: 0.28 });
       }
-      setDotX(e.clientX);
-      setDotY(e.clientY);
-      setRingX(e.clientX);
-      setRingY(e.clientY);
+      const velocity = Math.max(-8, Math.min(8, (event.clientX - previousX) * 0.22));
+      previousX = event.clientX;
+      // The quill itself must never trail the native pointer: its measured writing
+      // tip is the click hotspot. Only the optional text label is allowed to ease.
+      gsap.set(quill, { x: event.clientX, y: event.clientY });
+      setLabelX(event.clientX + 20);
+      setLabelY(event.clientY + 16);
+      setRotation(velocity);
     };
 
-    const onOver = (e: MouseEvent) => {
-      if ((e.target as Element)?.closest?.(INTERACTIVE)) {
-        gsap.to(ring, { scale: 1.7, opacity: 0.85, duration: 0.3, ease: "power3" });
+    const onOver = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      const labelled = target?.closest?.(LABELLED);
+      if (labelled) {
+        label.textContent = labelled.getAttribute("data-cursor-text") || "";
+        gsap.to(label, { opacity: 1, scale: 1, duration: 0.22 });
+      }
+      if (target?.closest?.(INTERACTIVE)) {
+        gsap.to(quill, { scale: 1.08, filter: "drop-shadow(0 0 7px rgba(213,174,103,.65))", duration: 0.25 });
       }
     };
-    const onOut = (e: MouseEvent) => {
-      if ((e.target as Element)?.closest?.(INTERACTIVE)) {
-        gsap.to(ring, { scale: 1, opacity: 0.55, duration: 0.3, ease: "power3" });
+
+    const onOut = (event: MouseEvent) => {
+      const related = event.relatedTarget as Element | null;
+      if (!related?.closest?.(LABELLED)) gsap.to(label, { opacity: 0, scale: 0.85, duration: 0.16 });
+      if (!related?.closest?.(INTERACTIVE)) {
+        gsap.to(quill, { scale: 1, filter: "drop-shadow(0 5px 7px rgba(0,0,0,.45))", duration: 0.25 });
       }
     };
-    const onDown = () => gsap.to(dot, { scale: 0.6, duration: 0.15, ease: "power3" });
-    const onUp = () => gsap.to(dot, { scale: 1, duration: 0.15, ease: "power3" });
-    const onLeave = () => gsap.to([dot, ring], { opacity: 0, duration: 0.2 });
-    const onEnter = () => {
-      revealed = false;
-    };
+
+    const onDown = () => gsap.to(quill, { scale: 0.94, duration: 0.1 });
+    const onUp = () => gsap.to(quill, { scale: 1.08, duration: 0.18, ease: "back.out(2)" });
+    const onLeave = () => gsap.to([quill, label], { opacity: 0, duration: 0.18 });
+    const onEnter = () => { revealed = false; };
 
     window.addEventListener("mousemove", onMove);
     document.addEventListener("mouseover", onOver);
@@ -79,8 +87,8 @@ export default function CursorFx() {
 
   return (
     <>
-      <div ref={dotRef} className="cursor-dot" style={{ opacity: 0 }} aria-hidden="true" />
-      <div ref={ringRef} className="cursor-ring" style={{ opacity: 0 }} aria-hidden="true" />
+      <div ref={quillRef} className="cursor-quill" style={{ opacity: 0 }} aria-hidden="true" />
+      <span ref={labelRef} className="cursor-quill__label" style={{ opacity: 0 }} aria-hidden="true" />
     </>
   );
 }

@@ -14,11 +14,10 @@ export default function Journal() {
     <section id="journal" className="journal dark" aria-labelledby="journal-title">
       <div className="wrap journal__inner">
         <header className="journal__head">
-          <p className="eyebrow eyebrow--gold">Journal</p>
+          <p className="eyebrow eyebrow--gold">Field notes · Stories found along the way</p>
           <h2 id="journal-title" className="h2" data-split>
-            Stories from the places we stay
+            Pages from a living landscape
           </h2>
-          <a href="#journal" className="text-link text-link--light">Read the Journal</a>
         </header>
 
         <div className="journal__filters" role="tablist" aria-label="Filter stories by topic">
@@ -48,7 +47,7 @@ export default function Journal() {
         <ul className="journal__carousel">
           {shown.map((post) => (
             <li key={post.title} className="story-card">
-              <a href="#journal">
+              <a href="#journal" data-cursor-text="Read">
                 <span className="story-card__frame">
                   <Image src={post.thumb} alt={post.thumbAlt} fill sizes="(max-width: 900px) 74vw, 280px" placeholder="blur" />
                 </span>

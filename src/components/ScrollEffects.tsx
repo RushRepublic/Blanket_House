@@ -16,6 +16,24 @@ import { gsap, ScrollTrigger, SplitText, useGSAP, EASE } from "@/lib/gsap";
   data-drift      photo-wall columns move at different speeds
 
   Visitors who ask for reduced motion get the finished page with no movement.
+
+  Three motion registers, by chapter type — named here so a new section reaches for the right
+  one on purpose rather than drifting toward "whatever felt fine while I was building it":
+
+  - ARRIVAL   (Hero, the Stays chapter openers, Landscapes): the slowest, largest reveals —
+              1.5–2.4s or scrub-driven, EASE ("expo.out"). These are the chapters that open a
+              new world; they're allowed to take their time.
+  - DISCOVERY (Experiences, Moments, Journal, the shared [data-split]/[data-fade] defaults): a
+              brisker 1.1–1.5s with a small stagger (0.08–0.12), same EASE. Content arriving in
+              a believable sequence, not a single large gesture.
+  - PRACTICAL (Offers, Plan/contact): deliberately undecorated — no bespoke choreography here at
+              all, just the shared [data-fade]/[data-split] defaults inherited like any other
+              block. The absence of extra motion *is* the register: these chapters pause to
+              speak plainly.
+
+  A map pin "dropping" (back.out) and the chapter-boundary veil (a flat scrub, no easing) are
+  the two intentional exceptions — a distinct physical gesture and a pure scroll-position effect,
+  neither of which belongs to the arrival/discovery/practical scale above.
 */
 export default function ScrollEffects() {
   useGSAP(() => {
@@ -98,7 +116,7 @@ export default function ScrollEffects() {
           );
         });
 
-        /* ---------- Hero: photo sinks and darkens, title lifts away ---------- */
+        /* ---------- [arrival] Hero: photo sinks and darkens, title lifts away ---------- */
         gsap
           .timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } })
           .to(".hero__media", { yPercent: 25, scale: 1.1, ease: "none" }, 0)
@@ -106,7 +124,7 @@ export default function ScrollEffects() {
           .to(".hero__content", { yPercent: -25, autoAlpha: 0, ease: "none" }, 0)
           .to(".hero__booking", { yPercent: -40, autoAlpha: 0, ease: "none" }, 0);
 
-        /* ---------- Intro: pinned; the statement is fully legible by the time the section
+        /* ---------- [arrival] Intro: pinned; the statement is fully legible by the time the section
            arrives, then brightens its last touch while pinned ---------- */
         const words = gsap.utils.toArray<HTMLElement>(".intro .read-w");
         if (desktop) {
@@ -133,7 +151,7 @@ export default function ScrollEffects() {
           });
         }
 
-        /* ---------- Landscapes: a window opens, then forest → river → hills ---------- */
+        /* ---------- [arrival] Landscapes: a window opens, then forest → river → hills ---------- */
         const lands = document.querySelector<HTMLElement>("[data-lands]");
         if (lands) {
           lands.classList.add("lands--anim");
@@ -170,7 +188,7 @@ export default function ScrollEffects() {
           tl.to({}, { duration: 0.4 }); // short hold on the last landscape
         }
 
-        /* ---------- Experiences: tall photo cards rise into place over the mountain view ---------- */
+        /* ---------- [discovery] Experiences: tall photo cards rise into place over the mountain view ---------- */
         const cards = gsap.utils.toArray<HTMLElement>(".exp-card");
         // Heading and text arrive as soon as the section enters, so the photo never shows on its own.
         gsap.from(".exp__head > *", {
@@ -201,7 +219,7 @@ export default function ScrollEffects() {
           });
         }
 
-        /* ---------- Stays: sticky chapters; the one beneath sinks back ---------- */
+        /* ---------- [arrival] Stays: sticky chapters; the one beneath sinks back ---------- */
         const chapters = gsap.utils.toArray<HTMLElement>(".chapter");
         chapters.forEach((chapter, i) => {
           const next = chapters[i + 1];
@@ -222,7 +240,7 @@ export default function ScrollEffects() {
             .from(chapter.querySelector(".chapter__ghost"), { xPercent: 15, autoAlpha: 0, duration: 2.2, ease: EASE }, 0);
         });
 
-        /* ---------- Photo wall: columns drift at different speeds ---------- */
+        /* ---------- [discovery] Photo wall: columns drift at different speeds ---------- */
         gsap.utils.toArray<HTMLElement>("[data-drift]").forEach((col) => {
           const drift = parseFloat(col.dataset.drift || "10");
           gsap.fromTo(col, { yPercent: -drift / 2 }, {
@@ -240,7 +258,7 @@ export default function ScrollEffects() {
           scrollTrigger: { trigger: ".moments", start: "top 40%", once: true },
         });
 
-        /* ---------- Journal: cards fade up into place ---------- */
+        /* ---------- [discovery] Journal: cards fade up into place ---------- */
         gsap.from(".story-card", {
           y: 40,
           autoAlpha: 0,
@@ -250,7 +268,7 @@ export default function ScrollEffects() {
           scrollTrigger: { trigger: ".journal__carousel", start: "top 80%", once: true },
         });
 
-        /* ---------- Journeys: desktop-only pin — the section holds still while the road draws
+        /* ---------- [arrival] Journeys: desktop-only pin — the section holds still while the road draws
            itself, the car drives Munnar → Thekkady, and the backdrop crossfades to each stop
            (stop/landmark placement already happened above, unconditionally). On mobile the road
            is hidden entirely (see globals.css) and there's nothing to animate, so skipping the
@@ -311,6 +329,22 @@ export default function ScrollEffects() {
           scrollTrigger: { trigger: ".footer", start: "top 80%", once: true },
         });
 
+        /* ---------- Chapter-boundary veil: a brief, subtle darkening as the page turns from one
+           chapter to the next — only at the handful of boundaries that most deserve to feel like
+           a chapter closing (Hero→Intro, the end of Stays, Reviews→Plan), not at every section
+           seam. Driven by scrub against the next section's own entrance, so it's exactly as long
+           as that stretch of scroll and never drifts out of sync with it. */
+        const veil = document.querySelector<HTMLElement>(".chapter-veil");
+        if (veil) {
+          const chapterBoundary = (trigger: string) => {
+            gsap
+              .timeline({ scrollTrigger: { trigger, start: "top 85%", end: "top 40%", scrub: true } })
+              .to(veil, { opacity: 0.22, ease: "none", duration: 1 }, 0)
+              .to(veil, { opacity: 0, ease: "none", duration: 1 }, 1);
+          };
+          ["#intro", "#destinations", "#plan"].forEach(chapterBoundary);
+        }
+
         return () => {
           lands?.classList.remove("lands--anim");
           document.querySelector("[data-road]")?.classList.remove("is-live");
@@ -339,5 +373,5 @@ export default function ScrollEffects() {
     };
   });
 
-  return null;
+  return <div className="chapter-veil" aria-hidden="true" />;
 }

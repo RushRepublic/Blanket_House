@@ -18,13 +18,11 @@ export const site = {
 };
 
 export const nav = [
-  { label: "Stays", href: "#stays", mega: true },
-  { label: "Experiences", href: "#experiences" },
-  { label: "Destinations", href: "#destinations" },
-  { label: "Journeys", href: "#journeys" },
-  { label: "Offers", href: "#offers" },
-  { label: "Journal", href: "#journal" },
-  { label: "Responsible Blanket", href: "#responsible" },
+  { label: "Choose your world", href: "#stays", mega: true },
+  { label: "Things to live", href: "#experiences" },
+  { label: "Follow the road", href: "#journeys" },
+  { label: "Seasons", href: "#destinations" },
+  { label: "Field notes", href: "#journal" },
 ];
 
 export type Stay = {
@@ -51,7 +49,7 @@ export const stays: Stay[] = [
     short: "Blanket Days",
     location: "Thekkady",
     landscape: "Forest & wildlife",
-    line: "Stays in the forest country of Thekkady, built around wildlife and quiet mornings.",
+    line: "The quiet one — deep in Thekkady's forest, where mornings start with birdsong and the day asks nothing of you.",
     rooms: ["Blanket Nest", "Blanket Pavillion", "Blanket Elettaria", "Blanket Honeymoon Villa"],
     highlights: ["Hilltop deck", "Infinity pool", "Ayurveda", "Herping tours"],
     image: img.stayDaysExteriorDrone,
@@ -73,7 +71,7 @@ export const stays: Stay[] = [
     short: "Blanket Riverside",
     location: "Munnar",
     landscape: "River & valley",
-    line: "A riverside stay in Munnar's hills, close to plantations, bamboo forest and local life.",
+    line: "The one with a river at its door — Munnar's tea plantations and bamboo forest just beyond the deck.",
     rooms: ["Riverside Pool Villa", "Riverside Grove Villa", "Garden Cascade Villa"],
     highlights: ["River Babble restaurant", "Riverside deck", "Bamboo rafting", "Tea tasting"],
     image: img.stayRiversideExterior132,
@@ -92,7 +90,7 @@ export const stays: Stay[] = [
     short: "Blanket Munnar",
     location: "Munnar",
     landscape: "Tea hills & waterfall",
-    line: "A hotel above the waterfall, wrapped in tea gardens and drifting cloud.",
+    line: "The one wrapped in tea — a waterfall by the window and cloud that never quite lifts.",
     rooms: ["Blanket Presidential Suite", "Blanket Valley Club", "Blanket Camellia", "Honeymoon Pavilion"],
     highlights: ["Fall View restaurant", "Infinity pool", "Ayurveda", "Waterfall views"],
     image: img.stayMunnarEveningView,
@@ -267,9 +265,9 @@ export const moments = [
 ];
 
 export const offers = [
-  { title: "Best available rate", text: "[Rate promise and terms]" },
-  { title: " A welcome treat", text: "[Complimentary experience, upgrade or credit]" },
-  { title: "Flexible planning", text: "[Change and cancellation terms]" },
+  { title: "Best available rate", text: "When our direct-booking promise is confirmed, its full terms will appear here." },
+  { title: "A welcome from the landscape", text: "Direct-booking experiences and inclusions will be shown here once confirmed." },
+  { title: "Room to change your plans", text: "Clear change and cancellation terms will accompany every available rate." },
 ];
 
 export const journal = [
@@ -306,7 +304,7 @@ export const commitments = [
 ];
 
 export const footerColumns = [
-  { title: "Stays", links: [...stays.map((s) => ({ label: s.short, href: "#stays" })), { label: "Map", href: "#map" }] },
+  { title: "Stays", links: stays.map((s) => ({ label: s.short, href: "#stays" })) },
   { title: "Explore", links: nav.slice(1, 6).map(({ label, href }) => ({ label, href })) },
   {
     title: "Blanket",

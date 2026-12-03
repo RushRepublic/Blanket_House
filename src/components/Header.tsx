@@ -127,7 +127,7 @@ export default function Header() {
               Enquire
             </a>
             <a href="#book" className="btn btn--gold btn--sm">
-              Book<span className="hide-sm">&nbsp;now</span>
+              Begin<span className="hide-sm">&nbsp;your stay</span>
             </a>
           </div>
         </div>
@@ -154,8 +154,8 @@ export default function Header() {
                   </li>
                 ))}
                 <li>
-                  <a href="#map" className="text-link" onClick={closeAll}>
-                    All stays on the map
+                  <a href="#stays" className="text-link" onClick={closeAll}>
+                    Explore all stays
                   </a>
                 </li>
               </ul>

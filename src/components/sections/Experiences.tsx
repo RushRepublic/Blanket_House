@@ -11,23 +11,23 @@ export default function Experiences() {
 
       <div className="wrap exp__inner">
         <header className="exp__head">
-          <p className="eyebrow eyebrow--gold">Experiences</p>
+          <p className="eyebrow eyebrow--gold">Chapter III · The world comes alive</p>
           <h2 id="exp-title" className="exp__title">
-            What do you want to <em>see and do?</em>
+            Follow what stirs <em>your curiosity</em>
           </h2>
           <p className="exp__lede">
-            Each experience lists which Blanket stays offer it, so you can start with what you want to do and arrive at the
-            right resort.
+            Before the forest wakes, after darkness falls, where the spices reach the fire — choose the moments that will
+            become part of your story.
           </p>
           <a href="#experiences" className="text-link text-link--light">
-            Explore all experiences
+            See where curiosity leads
           </a>
         </header>
 
         <ul className="exp__cards">
           {experiences.map((e, i) => (
             <li key={e.title} className="exp-card" style={{ "--focus": e.focus } as React.CSSProperties}>
-              <a href="#experiences" className="exp-card__link">
+              <a href="#experiences" className="exp-card__link" data-cursor-text="View">
                 {/* The photo keeps the open card's width; the card only reveals more of it, so it never rescales. */}
                 <span className="exp-card__img">
                   <Image src={e.image} alt={e.alt} fill placeholder="blur" sizes="(max-width: 900px) 74vw, 640px" />

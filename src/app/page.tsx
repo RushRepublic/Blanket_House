@@ -1,8 +1,10 @@
 import Header from "@/components/Header";
 import ScrollEffects from "@/components/ScrollEffects";
 import MistLayer from "@/components/MistLayer";
-import Drizzle from "@/components/Drizzle";
+import Fireflies from "@/components/Fireflies";
+import FeatherSpellTrail from "@/components/FeatherSpellTrail";
 import StructuredData from "@/components/StructuredData";
+import BookPrelude from "@/components/BookPrelude";
 import Hero from "@/components/sections/Hero";
 import Intro from "@/components/sections/Intro";
 import Experiences from "@/components/sections/Experiences";
@@ -23,25 +25,27 @@ export default function Home() {
   return (
     <>
       <StructuredData />
+      <BookPrelude />
       <Header />
       <main id="main">
         <Hero />
         <Intro />
         <Stays />
-        <Destinations />
         <Experiences />
         <Moments />
         <Journeys />
+        <Destinations />
         <Offers />
-        <Journal />
         <Responsible />
         <Reviews />
+        <Journal />
         <Plan />
       </main>
       <Footer />
 
       <MistLayer />
-      <Drizzle />
+      <Fireflies />
+      <FeatherSpellTrail />
       <ScrollEffects />
     </>
   );

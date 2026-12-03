@@ -13,6 +13,32 @@ export default function Hero() {
       <section id="top" className="hero" aria-label="Blanket Hotels & Resorts">
         <HeroVideo playerRef={player} />
         <div className="hero__shade" aria-hidden="true" />
+
+        <div className="hero__content wrap">
+          <p className="eyebrow eyebrow--gold hero__eyebrow">Prologue · The threshold</p>
+          <h1 className="hero__title">
+            <span className="hero__line">
+              <span>A forest</span>
+            </span>
+            <span className="hero__line">
+              <span>with a door in it.</span>
+            </span>
+          </h1>
+          <div className="hero__foot">
+            <p className="hero__lede">
+              Beyond it, the river slows, the hills disappear into cloud, and time begins to belong to you again.
+            </p>
+            <div className="hero__ctas">
+              <a href="#intro" className="btn btn--gold">Enter the story</a>
+              <a href="#stays" className="text-link text-link--light">Choose your landscape</a>
+            </div>
+          </div>
+        </div>
+
+        <span className="hero__scroll" aria-hidden="true">
+          <span>Turn the page</span>
+          <i />
+        </span>
       </section>
 
       <section className="hero-booking" aria-label="Check availability">

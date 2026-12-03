@@ -24,7 +24,7 @@ export default function Responsible() {
 
       <div className="resp__body">
         <div className="resp__content">
-          <p className="eyebrow eyebrow--gold">Responsible Blanket</p>
+          <p className="eyebrow eyebrow--gold">Chapter VIII · Responsible Blanket</p>
           <h2 id="resp-title" className="h2 resp__title" data-split>
             Looking after the places we call home
           </h2>

@@ -16,13 +16,13 @@ export default function BookingBar() {
       setMessage("Choose your check-in and check-out dates to see availability.");
       return;
     }
-    setMessage("Thank you. Live availability will appear here once the booking engine is connected.");
+    setMessage("Your dates are ready. Live rates will appear here as soon as Blanket's booking engine is connected.");
   };
 
   return (
     <form id="book" className="booking" onSubmit={onSubmit} aria-label="Check availability">
       <label className="booking__field booking__field--where">
-        <span>Where</span>
+        <span>Choose your world</span>
         <select name="stay" defaultValue="all">
           <option value="all">All Blanket stays</option>
           {stays.map((s) => (
@@ -67,7 +67,7 @@ export default function BookingBar() {
         </select>
       </label>
       <button type="submit" className="btn btn--gold booking__submit">
-        Check availability
+        Begin your stay
       </button>
       {message && (
         <p className="booking__note" aria-live="polite">

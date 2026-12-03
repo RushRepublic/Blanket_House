@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, type RefObject } from "react";
+import { img } from "@/content/images";
 
 // Vimeo's own "background mode" (background=1) strips the title card, byline and play/pause
 // overlay for us — none of the shield/curtain workarounds the YouTube embed needed. Player
@@ -41,6 +43,14 @@ export default function HeroVideo({ playerRef }: { playerRef: RefObject<VimeoPla
 
   return (
     <div className="hero__media">
+      <Image
+        className="hero__poster"
+        src={img.heroHilltopMist}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+      />
       <iframe
         ref={frame}
         src={SRC}

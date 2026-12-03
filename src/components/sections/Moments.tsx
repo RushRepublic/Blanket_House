@@ -4,14 +4,14 @@ import { moments } from "@/content/site";
 // A wall of guest moments in four columns drifting at different speeds, with the heading held in the centre.
 export default function Moments() {
   return (
-    <section className="moments dark" aria-labelledby="moments-title">
+    <section id="moments" className="moments dark" aria-labelledby="moments-title">
       <div className="moments__head">
         <div className="moments__head-inner">
-          <p className="eyebrow eyebrow--gold">Days at Blanket</p>
+          <p className="eyebrow eyebrow--gold">Chapter IV · A day that belongs to you</p>
           <h2 id="moments-title" className="moments__title">
-            Slow mornings, <em>long evenings</em>
+            From first light to <em>lantern glow</em>
           </h2>
-          <p className="moments__sub">Mist on the deck, spice in the kitchen, candles by the pool.</p>
+          <p className="moments__sub">There are days measured in hours. And days remembered in moments.</p>
         </div>
       </div>
 

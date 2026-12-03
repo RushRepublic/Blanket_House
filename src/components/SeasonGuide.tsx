@@ -32,8 +32,9 @@ export default function SeasonGuide() {
       <div className="seasons__body">
         <div className="seasons__top">
           <header className="dest__head">
+            <p className="eyebrow eyebrow--gold">Chapter VI · The turning of the seasons</p>
             <h2 id="dest-title" className="h2" data-split>
-              When to come, and what you will see
+              Every season tells a different story
             </h2>
           </header>
 
@@ -57,7 +58,7 @@ export default function SeasonGuide() {
         <div id="season-panel" role="tabpanel" className="seasons__panel" key={season.id}>
           <div className="seasons__lead">
             <p className="eyebrow eyebrow--light">{monthNames[month - 1]} · {season.name}</p>
-            <h3 className="seasons__title">This month in the hills</h3>
+            <h3 className="seasons__title">This chapter in the hills</h3>
             <p>{season.summary}</p>
           </div>
           <div className="seasons__places">

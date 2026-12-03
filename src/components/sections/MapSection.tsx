@@ -52,9 +52,9 @@ export default function MapSection() {
       <Backdrop image={img.mapRiversideAerial} shade="full" parallax={0.15} />
       <div className="wrap map__grid">
         <div className="map__copy">
-          <p className="eyebrow eyebrow--gold">Find your Blanket</p>
+          <p className="eyebrow eyebrow--gold">The atlas · Find your Blanket</p>
           <h2 id="map-title" className="h2" data-split>
-            Three places, one state, easy to combine
+            Three worlds, one unfolding journey
           </h2>
           <ul className="map__list">
             {stays.map((s) => (
