@@ -17,12 +17,22 @@ declare module "page-flip" {
     drawShadow?: boolean;
     autoSize?: boolean;
     startPage?: number;
+    startZIndex?: number;
+    clickEventForward?: boolean;
+    useMouseEvents?: boolean;
+    swipeDistance?: number;
+    showPageCorners?: boolean;
+    disableFlipByClick?: boolean;
   };
 
   export class PageFlip {
     constructor(element: HTMLElement, settings: PageFlipSettings);
     loadFromHTML(elements: NodeListOf<HTMLElement> | HTMLElement[]): void;
     flipNext(corner?: PageFlipCorner): void;
+    flipPrev(corner?: PageFlipCorner): void;
+    flip(page: number, corner?: PageFlipCorner): void;
+    on(eventName: string, callback: (event: { data: number | string | boolean | object; object: PageFlip }) => void): PageFlip;
+    off(eventName: string): void;
     destroy(): void;
   }
 }

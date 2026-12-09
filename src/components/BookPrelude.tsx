@@ -21,6 +21,19 @@ const storyPages: StoryPage[] = [
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 const nextPaint = () => new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
 
+const waitForFlip = (instance: PageFlip, timeout = 820) =>
+  new Promise<void>((resolve) => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      instance.off("flip");
+      resolve();
+    };
+    instance.on("flip", finish);
+    window.setTimeout(finish, timeout);
+  });
+
 export default function BookPrelude() {
   const [visible, setVisible] = useState(true);
   const root = useRef<HTMLDivElement>(null);
@@ -77,17 +90,28 @@ export default function BookPrelude() {
         // Let the lightweight forest backdrop reach the screen before PageFlip performs
         // its synchronous layout pass. This removes the apparent freeze on first load.
         await nextPaint();
+        await wait(720);
         await nextPaint();
         if (cancelled) return;
         const sheets = Array.from(templateElement.querySelectorAll<HTMLElement>(".book-prelude__sheet"), (sheet) => sheet.cloneNode(true) as HTMLElement);
         bookElement.replaceChildren(...sheets);
         const instance = new PageFlip(bookElement, {
           width: 500, height: 620, size: "stretch", minWidth: 265, maxWidth: 500,
-          minHeight: 330, maxHeight: 620, maxShadowOpacity: 0.48, showCover: true,
-          mobileScrollSupport: false, usePortrait: false, flippingTime: 310,
+          minHeight: 330, maxHeight: 620, maxShadowOpacity: 0.72, showCover: true,
+          mobileScrollSupport: false, usePortrait: false, flippingTime: 560,
           drawShadow: true, autoSize: false, startPage: 0,
         });
         pageFlip = instance;
+
+        // Decode the pages while the book is still invisible. The bounded wait keeps a slow
+        // image response from delaying entry, while avoiding decode hitches during a turn.
+        const pageImages = Array.from(bookElement.querySelectorAll<HTMLImageElement>("img"));
+        pageImages.forEach((image) => { image.loading = "eager"; image.decoding = "async"; });
+        await Promise.race([
+          Promise.all(pageImages.map((image) => image.decode().catch(() => undefined))),
+          wait(900),
+        ]);
+        if (cancelled) return;
         instance.loadFromHTML(bookElement.querySelectorAll<HTMLElement>(".book-prelude__sheet"));
 
         await tween(bookElement, {
@@ -108,35 +132,29 @@ export default function BookPrelude() {
         // motion, while the longer travel lets PageFlip render the paper curvature.
         for (let turn = 0; turn < 4; turn += 1) {
           if (cancelled) return;
-          gsap.to(bookElement, {
-            rotationX: 9.2,
-            rotationY: turn % 2 === 0 ? 1.6 : -1.2,
-            y: turn % 2 === 0 ? -4 : -1,
-            z: turn % 2 === 0 ? 8 : 3,
-            duration: 0.16,
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: 1,
-          });
-          instance.flipNext("bottom");
           if (turn === 0) {
-            // The physical spine and page block belong to the open book. Reveal
-            // them only after the cover has begun moving so they never flash on
-            // their own while PageFlip is preparing its first frame.
-            await wait(96);
+            bookElement.classList.add("is-opening");
+            // Commit the closed-book clip before PageFlip starts moving. Without
+            // this paint boundary the browser reveals the full spread in one frame.
+            await nextPaint();
+          }
+          const flipComplete = waitForFlip(instance);
+          instance.flipNext("bottom");
+          await flipComplete;
+          if (turn === 0) {
+            // The page block belongs to the settled open book. Waiting for the
+            // cover turn to finish prevents it flashing through the moving leaf.
+            bookElement.classList.remove("is-opening");
             bookElement.classList.add("is-open");
-            await wait(222);
-          } else {
-            await wait(318);
           }
         }
         if (cancelled) return;
         // Let the completed two-page spread register before entering the hero.
-        await wait(720);
+        await wait(560);
         document.documentElement.classList.add("prelude-revealing");
         gsap.to(".book-prelude__invitation", { autoAlpha: 0, y: -8, duration: 0.24, ease: "sine.in" });
         gsap.to(document.querySelectorAll(".hero, .hero-booking"), { autoAlpha: 1, scale: 1, duration: 0.9, ease: "power2.out", delay: 0.08 });
-        await tween(bookElement, { scale: 3.25, rotationX: 1, rotationY: 0, y: -10, z: 80, autoAlpha: 0, duration: 0.68, ease: "power2.inOut" });
+        await tween(bookElement, { scale: 3.25, rotationX: 1, rotationY: 0, y: -10, z: 80, autoAlpha: 0, duration: 0.9, ease: "power2.inOut" });
         await tween(rootElement, { autoAlpha: 0, duration: 0.24, ease: "sine.out" });
         window.clearTimeout(failSafe);
         release();
@@ -152,7 +170,7 @@ export default function BookPrelude() {
       cancelled = true;
       window.clearTimeout(failSafe);
       pageFlip?.destroy();
-      bookElement.classList.remove("is-open");
+      bookElement.classList.remove("is-opening", "is-open");
       bookElement.replaceChildren();
       context.revert();
       document.documentElement.classList.remove("prelude-active", "prelude-revealing");
