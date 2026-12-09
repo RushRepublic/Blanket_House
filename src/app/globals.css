@@ -716,6 +716,11 @@ em { font-style: italic; }
   padding-top: clamp(24px, 4vh, 48px); padding-bottom: clamp(40px, 7vh, 80px);
 }
 .chapter__ghost-row {
+  /* flex-shrink: 0: .chapter__body is a fixed-height flex column, and a resort with a lot of copy
+     (the longest one wraps its room list onto three lines) overflows it. Without this the row —
+     which clips its overflow — was the item that gave way, squashing the ghost word until only
+     the tops of its letters showed. */
+  flex-shrink: 0;
   position: relative; width: 100%; height: clamp(56px, 16vw, 150px);
   margin-bottom: clamp(8px, 2vw, 20px); overflow: hidden; pointer-events: none;
 }
@@ -853,7 +858,7 @@ em { font-style: italic; }
 }
 .gallery-lightbox::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(183, 139, 79, 0.12), transparent 55%); }
 .gallery-lightbox__figure { position: relative; z-index: 1; grid-column: 2; width: 100%; margin: 0; }
-.gallery-lightbox__image-wrap { position: relative; width: 100%; height: min(76vh, 780px); overflow: hidden; background: #050b07; box-shadow: 0 42px 100px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(213, 174, 111, 0.24); }
+.gallery-lightbox__image-wrap { position: relative; width: 100%; height: min(76vh, 780px); overflow: hidden; background: transparent; box-shadow: none; }
 .gallery-lightbox__image { object-fit: contain; animation: galleryImageIn 0.6s var(--ease) both; }
 .gallery-lightbox figcaption { display: flex; gap: 18px; justify-content: center; margin-top: 18px; color: var(--mist); text-align: center; font-size: 0.9rem; line-height: 1.5; }
 .gallery-lightbox figcaption span { flex: none; color: var(--gold); font-size: 0.72rem; letter-spacing: 0.15em; }
@@ -1352,7 +1357,9 @@ em { font-style: italic; }
 @media (max-width: 480px) {
   /* Keep the two CTAs side by side instead of letting them wrap to separate lines. */
   .plan__ctas { flex-wrap: nowrap; }
-  .plan__ctas .btn { flex: 1 1 0; min-width: 0; padding-inline: 14px; font-size: 0.6875rem; }
+  /* Equal-width buttons are narrower than "Check dates and rates" on one line, so let the label
+     wrap inside the pill instead of spilling out of it. */
+  .plan__ctas .btn { flex: 1 1 0; min-width: 0; padding: 10px 14px; font-size: 0.6875rem; letter-spacing: 0.1em; line-height: 1.25; text-align: center; white-space: normal; }
 }
 .plan__contact { margin-top: 28px; font-size: 0.9rem; color: var(--faint); }
 
@@ -1458,7 +1465,7 @@ em { font-style: italic; }
   /* Three stacked stat cards read as a lot of extra scrolling on a phone — the same horizontal,
      one-card-peek carousel pattern used for Journal/Experiences/Reviews instead. */
   .resp__stats {
-    display: flex; align-items: flex-start; grid-template-columns: unset; gap: 12px; margin-block: 28px 24px;
+    display: flex; align-items: stretch; grid-template-columns: unset; gap: 12px; margin-block: 28px 24px;
     overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
     margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
   }
@@ -1474,7 +1481,7 @@ em { font-style: italic; }
   /* Same horizontal, one-card-peek carousel as Journal/Experiences/Reviews, rather than three
      full-width cards stacked one after another. */
   .offers__grid {
-    display: flex; align-items: flex-start; grid-template-columns: unset; gap: 14px; max-width: none;
+    display: flex; align-items: stretch; grid-template-columns: unset; gap: 14px; max-width: none;
     overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
     margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
   }
@@ -1487,7 +1494,10 @@ em { font-style: italic; }
   .stays__title { font-size: var(--fs-h2); }
   .stays__sub { max-width: 32ch; white-space: normal; }
   .journey__feature-title, .offers__seasonal-title { font-size: var(--fs-h3); white-space: normal; }
-  .journal { min-height: 0; padding-block: calc(var(--header-h) + 20px) 28px; }
+  /* The header doesn't overlap these sections on a phone, so the desktop header-height top padding
+     only created a large empty band between Reviews and Journal. */
+  .reviews { padding-block: clamp(56px, 12vw, 96px) clamp(40px, 9vw, 64px); }
+  .journal { min-height: 0; padding-block: 24px 28px; }
   .journal__inner { gap: 16px; }
   .journal__head .h2 { margin-bottom: 4px; }
   .story-card { flex: 0 0 74vw; }
