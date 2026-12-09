@@ -1511,7 +1511,9 @@ em { font-style: italic; }
   /* Experiences: cards become a swipeable row with their details always shown */
   .exp__cards {
     height: calc(min(66svh, 560px) + 68px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin: -26px calc(var(--gutter) * -1) -34px;
+    /* Top margin was -26px (cancelling the 30px padding), which left the cards ~4px under the
+       "See where curiosity leads" link; a positive margin gives them room to breathe. */
+    margin: 16px calc(var(--gutter) * -1) -34px;
     padding: 30px var(--gutter) 38px;
     scroll-padding-inline: var(--gutter);
   }
