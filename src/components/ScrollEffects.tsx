@@ -121,8 +121,7 @@ export default function ScrollEffects() {
           .timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } })
           .to(".hero__media", { yPercent: 25, scale: 1.1, ease: "none" }, 0)
           .to(".hero__shade", { opacity: 0.9, ease: "none" }, 0)
-          .to(".hero__content", { yPercent: -25, autoAlpha: 0, ease: "none" }, 0)
-          .to(".hero__booking", { yPercent: -40, autoAlpha: 0, ease: "none" }, 0);
+          .to(".hero__content", { yPercent: -25, autoAlpha: 0, ease: "none" }, 0);
 
         /* ---------- [arrival] Intro: pinned; the statement is fully legible by the time the section
            arrives, then brightens its last touch while pinned ---------- */
@@ -138,7 +137,7 @@ export default function ScrollEffects() {
           });
           gsap
             .timeline({
-              scrollTrigger: { trigger: ".intro", start: "top top", end: "+=55%", pin: true, scrub: 0.5 },
+              scrollTrigger: { trigger: ".intro", start: "top top", end: "+=55%", pin: true, scrub: true },
             })
             .fromTo(".intro .backdrop__img", { scale: 1.3 }, { scale: 1, ease: "none", duration: 1 }, 0)
             .from(".intro__copy", { y: 40, autoAlpha: 0, ease: "power2.out", duration: 0.35 }, 0.08);
@@ -167,7 +166,7 @@ export default function ScrollEffects() {
               start: "top top",
               end: `+=${slides.length * (desktop ? 110 : 60)}%`,
               pin: true,
-              scrub: 0.8,
+              scrub: true,
             },
           });
           tl.fromTo(
@@ -290,7 +289,7 @@ export default function ScrollEffects() {
           gsap.to(proxy, {
             t: 1,
             ease: "none",
-            scrollTrigger: { trigger: ".journey", start: "top top", end: "+=160%", pin: true, scrub: 0.6 },
+            scrollTrigger: { trigger: ".journey", start: "top top", end: "+=160%", pin: true, scrub: true },
             onUpdate: () => {
               routePath.style.strokeDashoffset = `${total * (1 - proxy.t)}`;
 
@@ -321,13 +320,6 @@ export default function ScrollEffects() {
             .from(map.querySelectorAll(".map__pin"), { y: -30, autoAlpha: 0, duration: 0.9, stagger: 0.18, ease: "back.out(2)" }, 1.6);
         }
 
-        gsap.from(".footer__giant", {
-          yPercent: 40,
-          autoAlpha: 0,
-          duration: 1.6,
-          ease: EASE,
-          scrollTrigger: { trigger: ".footer", start: "top 80%", once: true },
-        });
 
         /* ---------- Chapter-boundary veil: a brief, subtle darkening as the page turns from one
            chapter to the next — only at the handful of boundaries that most deserve to feel like

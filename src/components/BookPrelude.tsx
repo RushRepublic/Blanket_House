@@ -95,9 +95,14 @@ export default function BookPrelude() {
         if (cancelled) return;
         const sheets = Array.from(templateElement.querySelectorAll<HTMLElement>(".book-prelude__sheet"), (sheet) => sheet.cloneNode(true) as HTMLElement);
         bookElement.replaceChildren(...sheets);
+        // A spread is two pages side by side, so each page can be at most half the stage. Fixed
+        // desktop minimums (265 × 330) made the spread wider than a phone-sized stage, which
+        // cropped the pages and skewed the turn; derive the minimums from the real stage instead.
+        const pageMinWidth = Math.max(120, Math.min(265, Math.floor(bookElement.clientWidth / 2)));
+        const pageMinHeight = Math.min(330, Math.floor((pageMinWidth * 620) / 500));
         const instance = new PageFlip(bookElement, {
-          width: 500, height: 620, size: "stretch", minWidth: 265, maxWidth: 500,
-          minHeight: 330, maxHeight: 620, maxShadowOpacity: 0.72, showCover: true,
+          width: 500, height: 620, size: "stretch", minWidth: pageMinWidth, maxWidth: 500,
+          minHeight: pageMinHeight, maxHeight: 620, maxShadowOpacity: 0.72, showCover: true,
           mobileScrollSupport: false, usePortrait: false, flippingTime: 560,
           drawShadow: true, autoSize: false, startPage: 0,
         });

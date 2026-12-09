@@ -13,6 +13,8 @@ export default function Moments() {
   const pageFlipRef = useRef<PageFlip | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   const [ready, setReady] = useState(false);
+  // Phones show one page at a time (PageFlip "portrait"); wider screens show a two-page spread.
+  const [portrait, setPortrait] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const galleryItems = useMemo(() => moments.flat() as GalleryItem[], []);
@@ -21,8 +23,9 @@ export default function Moments() {
     [galleryItems],
   );
 
-  const spreadCount = Math.ceil(pages.length / 2);
-  const spreadIndex = Math.min(Math.floor(pageIndex / 2), spreadCount - 1);
+  const unit = portrait ? 1 : 2;
+  const spreadCount = Math.ceil(pages.length / unit);
+  const spreadIndex = Math.min(Math.floor(pageIndex / unit), spreadCount - 1);
 
   useEffect(() => {
     const book = bookRef.current;
@@ -35,15 +38,17 @@ export default function Moments() {
     const isMobile = window.matchMedia("(max-width: 640px)").matches;
 
     const flipbook = new PageFlip(book, {
-      width: isMobile ? 180 : 520,
-      height: isMobile ? 225 : 650,
+      // 4:5 pages. PageFlip goes single-page when the stage is narrower than 2 x minWidth, so the
+      // phone minWidth (330) is above half of any phone-sized stage and desktop (280) is unaffected.
+      width: 400,
+      height: 500,
       size: "stretch",
-      minWidth: isMobile ? 100 : 280,
-      maxWidth: isMobile ? 240 : 520,
-      minHeight: isMobile ? 125 : 350,
-      maxHeight: isMobile ? 300 : 650,
+      minWidth: isMobile ? 330 : 280,
+      maxWidth: 520,
+      minHeight: isMobile ? 250 : 350,
+      maxHeight: 650,
       showCover: false,
-      usePortrait: false,
+      usePortrait: isMobile,
       mobileScrollSupport: false,
       flippingTime: 1050,
       drawShadow: true,
@@ -61,20 +66,41 @@ export default function Moments() {
 
     flipbook.loadFromHTML(pageNodes);
     flipbook.on("flip", (event) => setPageIndex(Number(event.data) || 0));
-    const openPhoto = (event: MouseEvent) => {
-      const photo = (event.target as HTMLElement).closest<HTMLElement>("[data-gallery-index]");
+    const syncOrientation = () => setPortrait(flipbook.getOrientation() === "portrait");
+    flipbook.on("changeOrientation", syncOrientation);
+    syncOrientation();
+    // PageFlip calls preventDefault() on touchstart, which stops touch screens from ever
+    // generating a "click" on the photos. Pointer events are unaffected, so a tap is detected
+    // here directly: a press and release in nearly the same spot and time, on a photo, that
+    // isn't a drag to turn the page.
+    let tapStart: { x: number; y: number; time: number; id: number } | null = null;
+    const photoAt = (target: EventTarget | null) => (target as HTMLElement | null)?.closest<HTMLElement>("[data-gallery-index]") ?? null;
+    const onPointerDown = (event: PointerEvent) => {
+      tapStart = { x: event.clientX, y: event.clientY, time: Date.now(), id: event.pointerId };
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      const start = tapStart;
+      tapStart = null;
+      if (!start || start.id !== event.pointerId) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10 || Date.now() - start.time > 600) return;
+      const photo = photoAt(event.target);
       if (!photo) return;
       const index = Number(photo.dataset.galleryIndex);
       if (Number.isInteger(index)) setLightboxIndex(index);
     };
-    book.addEventListener("click", openPhoto);
+    const cancelTap = () => { tapStart = null; };
+    book.addEventListener("pointerdown", onPointerDown, true);
+    book.addEventListener("pointerup", onPointerUp, true);
+    book.addEventListener("pointercancel", cancelTap, true);
     pageFlipRef.current = flipbook;
     setReady(true);
 
     return () => {
       pageFlipRef.current = null;
       setReady(false);
-      book.removeEventListener("click", openPhoto);
+      book.removeEventListener("pointerdown", onPointerDown, true);
+      book.removeEventListener("pointerup", onPointerUp, true);
+      book.removeEventListener("pointercancel", cancelTap, true);
       try {
         flipbook.destroy();
       } catch {
@@ -100,8 +126,24 @@ export default function Moments() {
     };
   }, [galleryItems.length, lightboxIndex]);
 
-  const previousSpread = () => pageFlipRef.current?.flipPrev("bottom");
-  const nextSpread = () => pageFlipRef.current?.flipNext("bottom");
+  // The book ignores programmatic flips that don't start on a page corner while
+  // disableFlipByClick is on (which keeps a photo tap from turning the page). Backward flips in
+  // single-page mode start mid-book, so they were being dropped. The flip starts synchronously,
+  // so the setting can be lifted just for the duration of the call.
+  const flipFromControls = (action: (book: PageFlip) => void) => {
+    const book = pageFlipRef.current;
+    if (!book) return;
+    const settings = book.getSettings();
+    const previous = settings.disableFlipByClick;
+    settings.disableFlipByClick = false;
+    try {
+      action(book);
+    } finally {
+      settings.disableFlipByClick = previous;
+    }
+  };
+  const previousSpread = () => flipFromControls((book) => book.flipPrev("bottom"));
+  const nextSpread = () => flipFromControls((book) => book.flipNext("bottom"));
 
   return (
     <section
@@ -145,7 +187,7 @@ export default function Moments() {
         <button type="button" onClick={previousSpread} disabled={spreadIndex === 0} aria-label="Previous gallery spread"><span aria-hidden="true">←</span> Previous</button>
         <div className="moments-book__progress">
           {Array.from({ length: spreadCount }, (_, index) => (
-            <button type="button" key={index} className={index === spreadIndex ? "is-active" : ""} aria-label={`Open gallery spread ${index + 1}`} aria-current={index === spreadIndex ? "page" : undefined} onClick={() => pageFlipRef.current?.flip(index * 2, "bottom")} />
+            <button type="button" key={index} className={index === spreadIndex ? "is-active" : ""} aria-label={`Open gallery spread ${index + 1}`} aria-current={index === spreadIndex ? "page" : undefined} onClick={() => flipFromControls((book) => book.flip(index * unit, "bottom"))} />
           ))}
           <span>{String(spreadIndex + 1).padStart(2, "0")} / {String(spreadCount).padStart(2, "0")}</span>
         </div>

@@ -33,6 +33,8 @@ declare module "page-flip" {
     flip(page: number, corner?: PageFlipCorner): void;
     on(eventName: string, callback: (event: { data: number | string | boolean | object; object: PageFlip }) => void): PageFlip;
     off(eventName: string): void;
+    getOrientation(): "portrait" | "landscape";
+    getSettings(): PageFlipSettings;
     destroy(): void;
   }
 }
