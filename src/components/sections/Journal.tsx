@@ -47,7 +47,7 @@ export default function Journal() {
         <ul className="journal__carousel">
           {shown.map((post) => (
             <li key={post.title} className="story-card">
-              <a href="#journal" data-cursor-text="Read">
+              <a href="#journal">
                 <span className="story-card__frame">
                   <Image src={post.thumb} alt={post.thumbAlt} fill sizes="(max-width: 900px) 74vw, 280px" placeholder="blur" />
                 </span>

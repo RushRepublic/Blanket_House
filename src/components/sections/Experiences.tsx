@@ -27,7 +27,7 @@ export default function Experiences() {
         <ul className="exp__cards">
           {experiences.map((e, i) => (
             <li key={e.title} className="exp-card" style={{ "--focus": e.focus } as React.CSSProperties}>
-              <a href="#experiences" className="exp-card__link" data-cursor-text="View">
+              <a href="#experiences" className="exp-card__link">
                 {/* The photo keeps the open card's width; the card only reveals more of it, so it never rescales. */}
                 <span className="exp-card__img">
                   <Image src={e.image} alt={e.alt} fill placeholder="blur" sizes="(max-width: 900px) 74vw, 640px" />

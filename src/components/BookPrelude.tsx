@@ -37,19 +37,22 @@ const waitForFlip = (instance: PageFlip, timeout = 820) =>
 export default function BookPrelude() {
   const [visible, setVisible] = useState(true);
   const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const book = useRef<HTMLDivElement>(null);
   const templates = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const rootElement = root.current;
+    const stageElement = stage.current;
     const bookElement = book.current;
     const templateElement = templates.current;
-    if (!rootElement || !bookElement || !templateElement) return;
+    if (!rootElement || !stageElement || !bookElement || !templateElement) return;
 
     document.documentElement.classList.add("prelude-active");
     let cancelled = false;
     let released = false;
-    let pageFlip: { destroy: () => void; flipNext: (corner?: "top" | "bottom") => void } | undefined;
+    let coverProxy: HTMLElement | undefined;
+    let pageFlip: PageFlip | undefined;
 
     const release = () => {
       if (cancelled || released) return;
@@ -68,13 +71,14 @@ export default function BookPrelude() {
       const hero = document.querySelectorAll(".hero, .hero-booking");
       gsap.set(hero, { autoAlpha: 0, scale: 1.025, transformOrigin: "50% 50%" });
       gsap.set(bookElement, {
-        autoAlpha: 0,
-        y: 78,
-        z: -260,
-        scale: 0.72,
-        rotationX: 48,
-        rotationY: -12,
-        rotationZ: -2.2,
+        autoAlpha: 1,
+        xPercent: 0,
+        y: 0,
+        z: 0,
+        scale: 1,
+        rotationX: 8,
+        rotationY: -1.5,
+        rotationZ: 0,
         transformPerspective: 1450,
       });
       gsap.set(".book-prelude__invitation", { autoAlpha: 0, y: 10 });
@@ -95,6 +99,11 @@ export default function BookPrelude() {
         if (cancelled) return;
         const sheets = Array.from(templateElement.querySelectorAll<HTMLElement>(".book-prelude__sheet"), (sheet) => sheet.cloneNode(true) as HTMLElement);
         bookElement.replaceChildren(...sheets);
+        // Hide the raw, unpositioned sheets (parchment-colored, stacked in normal flow)
+        // the instant they land. The decode wait below is the first point where the
+        // browser can actually paint a frame, and without this the stack would flash
+        // on screen for that frame before PageFlip or the cover proxy take over.
+        bookElement.classList.add("is-cover-ready");
         // A spread is two pages side by side, so each page can be at most half the stage. Fixed
         // desktop minimums (265 × 330) made the spread wider than a phone-sized stage, which
         // cropped the pages and skewed the turn; derive the minimums from the real stage instead.
@@ -117,41 +126,116 @@ export default function BookPrelude() {
           wait(900),
         ]);
         if (cancelled) return;
+        // Keep only the authored cover markup. PageFlip writes layout styles directly
+        // onto every sheet as it loads; cloning the sheet afterwards also cloned those
+        // temporary transforms and made the proxy jump outside the centered stage.
+        const coverMarkup = sheets[0].innerHTML;
+        const firstPageMarkup = sheets[1]?.innerHTML ?? "";
+
         instance.loadFromHTML(bookElement.querySelectorAll<HTMLElement>(".book-prelude__sheet"));
 
-        await tween(bookElement, {
+        // PageFlip's hard-cover renderer briefly stretches the cover and its reverse
+        // across the whole landscape canvas. Use a visual copy for the first turn,
+        // then advance the library instantly once that copy has landed. Subsequent
+        // (soft) pages still use PageFlip's native curved-paper animation.
+        coverProxy = document.createElement("div");
+        coverProxy.className = "book-prelude__cover-proxy";
+        const coverFront = document.createElement("div");
+        coverFront.className = "book-prelude__cover-proxy-face book-prelude__cover-proxy-front book-prelude__cover";
+        coverFront.innerHTML = coverMarkup;
+        const coverBack = document.createElement("div");
+        coverBack.className = "book-prelude__cover-proxy-face book-prelude__cover-proxy-back book-prelude__image-page";
+        coverBack.innerHTML = firstPageMarkup;
+        coverProxy.append(coverFront, coverBack);
+        coverProxy.setAttribute("aria-hidden", "true");
+        stageElement.appendChild(coverProxy);
+        gsap.set(coverProxy, {
+          autoAlpha: 0,
+          left: "25%",
+          y: 34,
+          z: -80,
+          scale: 0.88,
+          rotationX: 16,
+          rotationY: -5,
+          rotationZ: -1.2,
+          transformPerspective: 1450,
+          transformOrigin: "0% 50%",
+        });
+        // Chrome can paint the front texture through the reverse side of a rapidly
+        // rotating 3D layer for a frame. Keep the reverse explicitly hidden until
+        // the leaf is edge-on, then hand the visible face over at the spine.
+        gsap.set(coverBack, { autoAlpha: 0 });
+
+        // Prepare the first spread behind the proxy before anything is painted. The
+        // proxy remains the only visible leaf until the opening starts, preventing
+        // PageFlip's hard-cover geometry from ever appearing mid-transition.
+        const firstSpreadReady = waitForFlip(instance, 1000);
+        (instance as PageFlip & { turnToNextPage: () => void }).turnToNextPage();
+        await nextPaint();
+
+        await tween(coverProxy, {
           autoAlpha: 1,
           y: 0,
           z: 0,
           scale: 1,
-          rotationX: 10.5,
-          rotationY: -2.5,
+          rotationX: 8,
+          rotationY: -1.5,
           rotationZ: 0,
           duration: 0.72,
           ease: "power3.out",
         });
         await tween(".book-prelude__invitation", { autoAlpha: 1, y: 0, duration: 0.18, ease: "sine.out" });
 
+        // `turnToNextPage` is animated even though it sounds instantaneous. Do not
+        // reveal its renderer until that hidden hard-cover turn has completely
+        // settled; otherwise its intermediate canvas appears as oversized panels.
+        await firstSpreadReady;
+        if (cancelled) return;
+
         // Keep every leaf moving in the same direction with no dead frames between
         // turns. A consistent lower-corner pull reads as one continuous hand-made
         // motion, while the longer travel lets PageFlip render the paper curvature.
-        for (let turn = 0; turn < 4; turn += 1) {
+        bookElement.classList.add("is-opening");
+        await tween(coverProxy, {
+          left: "49.2%",
+          rotationY: -89,
+          rotationZ: -0.18,
+          duration: 0.36,
+          ease: "power2.in",
+          transformOrigin: "0% 50%",
+        });
+        if (cancelled) return;
+
+        // At the edge-on frame, retire the cover artwork before the browser can show
+        // a mirrored back. The first page takes over the reverse face and the settled
+        // spread is revealed behind it, so the right page appears naturally from the
+        // spine rather than popping in after the turn.
+        gsap.set(coverFront, { autoAlpha: 0 });
+        gsap.set(coverBack, { autoAlpha: 1 });
+        bookElement.classList.remove("is-cover-ready");
+        const wrapper = bookElement.querySelector<HTMLElement>(".stf__wrapper");
+        if (wrapper) {
+          gsap.set(wrapper, { autoAlpha: 1 });
+        }
+        gsap.set(coverProxy, { rotationY: -91 });
+        await tween(coverProxy, {
+          left: "50%",
+          rotationY: -180,
+          rotationZ: -0.35,
+          duration: 0.4,
+          ease: "power2.out",
+          transformOrigin: "0% 50%",
+        });
+        if (cancelled) return;
+        coverProxy.remove();
+        bookElement.classList.remove("is-opening");
+        bookElement.classList.add("is-open");
+
+        for (let turn = 1; turn < 4; turn += 1) {
           if (cancelled) return;
-          if (turn === 0) {
-            bookElement.classList.add("is-opening");
-            // Commit the closed-book clip before PageFlip starts moving. Without
-            // this paint boundary the browser reveals the full spread in one frame.
-            await nextPaint();
-          }
           const flipComplete = waitForFlip(instance);
           instance.flipNext("bottom");
           await flipComplete;
-          if (turn === 0) {
-            // The page block belongs to the settled open book. Waiting for the
-            // cover turn to finish prevents it flashing through the moving leaf.
-            bookElement.classList.remove("is-opening");
-            bookElement.classList.add("is-open");
-          }
         }
         if (cancelled) return;
         // Let the completed two-page spread register before entering the hero.
@@ -159,7 +243,7 @@ export default function BookPrelude() {
         document.documentElement.classList.add("prelude-revealing");
         gsap.to(".book-prelude__invitation", { autoAlpha: 0, y: -8, duration: 0.24, ease: "sine.in" });
         gsap.to(document.querySelectorAll(".hero, .hero-booking"), { autoAlpha: 1, scale: 1, duration: 0.9, ease: "power2.out", delay: 0.08 });
-        await tween(bookElement, { scale: 3.25, rotationX: 1, rotationY: 0, y: -10, z: 80, autoAlpha: 0, duration: 0.9, ease: "power2.inOut" });
+        await tween(bookElement, { scale: 1.16, rotationX: 1, rotationY: 0, y: 0, z: 24, autoAlpha: 0, duration: 0.9, ease: "power2.inOut" });
         await tween(rootElement, { autoAlpha: 0, duration: 0.24, ease: "sine.out" });
         window.clearTimeout(failSafe);
         release();
@@ -175,7 +259,8 @@ export default function BookPrelude() {
       cancelled = true;
       window.clearTimeout(failSafe);
       pageFlip?.destroy();
-      bookElement.classList.remove("is-opening", "is-open");
+      coverProxy?.remove();
+      bookElement.classList.remove("is-cover-ready", "is-opening", "is-open");
       bookElement.replaceChildren();
       context.revert();
       document.documentElement.classList.remove("prelude-active", "prelude-revealing");
@@ -187,7 +272,7 @@ export default function BookPrelude() {
     <div ref={root} className="book-prelude" role="dialog" aria-label="Opening the Blanket story">
       <div className="book-prelude__mist" aria-hidden="true" />
       <div className="book-prelude__bokeh" aria-hidden="true" />
-      <div className="book-prelude__stage" aria-hidden="true">
+      <div ref={stage} className="book-prelude__stage" aria-hidden="true">
         <div ref={book} className="book-prelude__book" />
         <div ref={templates} className="book-prelude__templates">
           <div className="book-prelude__sheet book-prelude__cover" data-density="hard">

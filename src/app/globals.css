@@ -35,7 +35,10 @@
 
 
 /* overflow-x: clip stops any decorative zoom from making the page scroll sideways (sticky still works). */
-html { -webkit-text-size-adjust: 100%; color-scheme: dark; overflow-x: clip; }
+/* background here (not just on body) closes the gap where the browser paints its
+   default canvas before body's own background rule is applied, which otherwise
+   reads as a brief white flash on a fresh load. */
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; overflow-x: clip; background: #0f1a14; }
 html.is-locked { overflow: hidden; }
 
 body {
@@ -2275,15 +2278,54 @@ html.prelude-active.prelude-revealing .hero-booking {
     inset 0 -3px 0 rgba(96, 69, 37, 0.42);
   transform: translateZ(4px);
   transform-style: preserve-3d;
-  transition: clip-path 560ms cubic-bezier(0.55, 0.05, 0.28, 0.98);
+  transition: box-shadow 220ms ease;
 }
 .book-prelude__book:not(.is-open) .stf__wrapper {
-  clip-path: inset(0 0 0 50%);
   box-shadow: none;
 }
-.book-prelude__book.is-opening .stf__wrapper,
-.book-prelude__book.is-open .stf__wrapper {
-  clip-path: inset(0);
+.book-prelude__book.is-cover-ready {
+  /* !important: the early `gsap.set(bookElement, { autoAlpha: 1 })` already wrote an
+     inline `visibility: visible`, which otherwise beats this class rule outright and
+     leaves the real spread showing through behind the cover proxy. */
+  visibility: hidden !important;
+}
+.book-prelude .book-prelude__cover-proxy {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 25%;
+  width: 50%;
+  height: 100%;
+  margin: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  pointer-events: none;
+  overflow: visible;
+  border-radius: 8px;
+  will-change: left, transform, opacity;
+}
+.book-prelude__cover-proxy-face {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden;
+  backface-visibility: hidden !important;
+  -webkit-backface-visibility: hidden !important;
+  transform-style: preserve-3d;
+}
+.book-prelude__cover-proxy-front {
+  transform: rotateY(0deg) translateZ(1px) !important;
+}
+.book-prelude__cover-proxy-back {
+  transform: rotateY(180deg) translateZ(1px) !important;
+}
+.book-prelude__book.is-opening .stf__hardShadow,
+.book-prelude__book.is-opening .stf__hardInnerShadow {
+  display: none !important;
+  background: none !important;
 }
 .book-prelude__book .stf__block {
   position: absolute;
@@ -2291,7 +2333,7 @@ html.prelude-active.prelude-revealing .hero-booking {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  box-shadow: 0 4px 28px rgba(0, 0, 0, 0.24);
+  box-shadow: none;
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -2302,8 +2344,8 @@ html.prelude-active.prelude-revealing .hero-booking {
   height: 100%;
   overflow: hidden;
   background: #e9e2d1;
-  backface-visibility: visible;
-  -webkit-backface-visibility: visible;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transform-style: preserve-3d;
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.13),
@@ -2352,6 +2394,16 @@ html.prelude-active.prelude-revealing .hero-booking {
   transform: none;
   transform-origin: center;
   animation: none;
+}
+/* The opening cover is a single leaf, not a full spread.  Keep this after the
+   shared cover rule so its geometry cannot be overwritten by the 100% cover
+   dimensions above. */
+.book-prelude .book-prelude__cover-proxy {
+  left: 25%;
+  width: 50%;
+  height: 100%;
+  padding: 0;
+  transform-origin: 0 50%;
 }
 .book-prelude__image-page,
 .book-prelude__final-page {
